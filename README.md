@@ -1,4 +1,4 @@
-# mobile-v3
+# Mobile
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.camcyber.com/pos/v2/mobile-v3.git
+git remote add origin https://gitlab.camcyber.com/system/cdc/calendar/mobile.git
 git branch -M master
 git push -uf origin master
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.camcyber.com/pos/v2/mobile-v3/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.camcyber.com/system/cdc/calendar/mobile/-/settings/integrations)
 
 ## Collaborate with your team
 
