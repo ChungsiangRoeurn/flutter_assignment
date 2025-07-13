@@ -1,3 +1,4 @@
+import 'package:calendar/utils/network_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -17,6 +18,10 @@ class DioClient {
   static void setupInterceptors(BuildContext context) {
     _dio.interceptors.clear(); // Clear previous interceptors
 
+
+     // Add network interceptor first
+      _dio.interceptors.add(NetworkInterceptor(context));
+      
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {

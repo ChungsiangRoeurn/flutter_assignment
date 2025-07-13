@@ -1,6 +1,6 @@
 import 'package:another_flushbar/flushbar.dart';
-import 'package:calendar/entity/enum/e_variable.dart';
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/enum/e_variable.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/local/product_provider.dart';
 import 'package:calendar/providers/local/product_type/create_product_type_provider.dart';
 import 'package:calendar/providers/local/product_type_provider.dart';

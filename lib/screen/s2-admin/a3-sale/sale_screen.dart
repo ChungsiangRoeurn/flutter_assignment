@@ -1,4 +1,4 @@
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/local/sale_provider.dart';
 import 'package:calendar/shared/component/bottom_appbar.dart';
 import 'package:calendar/shared/skeleton/sale_skeleton.dart';

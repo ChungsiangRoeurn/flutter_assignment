@@ -1,17 +1,21 @@
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/middleware/network_middleware.dart';
+import 'package:calendar/providers/global/network_provider.dart';
+import 'package:calendar/providers/global/setting_provider.dart';
+import 'package:calendar/services/network_service.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/local/home_provider.dart';
 import 'package:calendar/providers/local/product/create_product_provider.dart';
 import 'package:calendar/providers/local/product_provider.dart';
 import 'package:calendar/providers/local/product_type_provider.dart';
 import 'package:calendar/providers/local/sale_provider.dart';
-import 'package:calendar/screen/product/create_product_screen.dart';
-import 'package:calendar/screen/product/detail_product.dart';
-import 'package:calendar/screen/product/update_product_screen.dart';
-import 'package:calendar/screen/product_screen.dart';
-import 'package:calendar/screen/product_type/create_product_type_screen.dart';
-import 'package:calendar/screen/product_type/update_product_type_screen.dart';
-import 'package:calendar/screen/product_type_screen.dart';
-import 'package:calendar/screen/sale_screen.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product/create_product_screen.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product/detail_product.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product/update_product_screen.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product_screen.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product_type/create_product_type_screen.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product_type/update_product_type_screen.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product_type_screen.dart';
+import 'package:calendar/screen/s2-admin/a3-sale/sale_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
@@ -19,9 +23,9 @@ import 'package:calendar/app_routes.dart';
 import 'package:calendar/middleware/auth_middleware.dart';
 import 'package:calendar/providers/global/auth_provider.dart';
 
-import 'package:calendar/screen/home_screen.dart';
-import 'package:calendar/screen/login_screen.dart';
-import 'package:calendar/screen/profile_screen.dart';
+import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
+import 'package:calendar/screen/s1-account/login_screen.dart';
+import 'package:calendar/screen/s1-account/profile_screen.dart';
 import 'package:calendar/utils/dio.client.dart';
 
 import 'package:provider/provider.dart';
@@ -39,6 +43,10 @@ void main() async {
     }
   }
 
+  final networkService = NetworkService();
+  final networkProvider = NetworkProvider(networkService: networkService);
+  await networkProvider.initialize();
+
   runApp(
     // ChangeNotifierProvider(create: (_) => AuthProvider(), child: const MyApp()),
     MultiProvider(
@@ -49,7 +57,8 @@ void main() async {
         ChangeNotifierProvider(create: (_) => HomeProvider()),
         ChangeNotifierProvider(create: (_) => CreateProductProvider()),
         ChangeNotifierProvider(create: (_) => ProductTypeProvider()),
-        
+        ChangeNotifierProvider(create: (_) => SettingProvider()),
+        ChangeNotifierProvider.value(value: networkProvider),
       ],
       child: const MyApp(),
     ),
@@ -65,6 +74,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
+      builder: (context, child) {
+        // return NetworkAwareWidget(
+        //   showBanner: true,
+        //   bannerDuration: const Duration(seconds: 4),
+        //   child: child!,
+        // );
+        return NetworkMiddleware(child: child!);
+      },
       theme: ThemeData(
         fontFamily: 'KantumruyPro',
         primaryColor: const Color(0xFF002458),
@@ -109,27 +126,47 @@ final GoRouter _router = GoRouter(
   initialLocation: AppRoutes.home,
   navigatorKey: GlobalKey<NavigatorState>(),
   routes: [
-    ShellRoute(
-      navigatorKey: GlobalKey<NavigatorState>(),
-      builder:
-          (context, state, child) =>
-              AuthMiddleware(child: MainLayout(child: child)),
-      routes: [
-        GoRoute(
-          path: AppRoutes.home,
-          builder: (context, state) => const HomeScreen(),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        // Wrap the MainLayout with AuthMiddleware
+        return AuthMiddleware(child: MainLayout(child: navigationShell));
+      },
+      branches: [
+        StatefulShellBranch(
+          navigatorKey: GlobalKey<NavigatorState>(),
+          routes: [
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (context, state) => const HomeScreen(),
+            ),
+          ],
         ),
-        GoRoute(
-          path: AppRoutes.sale,
-          builder: (context, state) => const SaleScreen(),
+        StatefulShellBranch(
+          navigatorKey: GlobalKey<NavigatorState>(),
+          routes: [
+            GoRoute(
+              path: AppRoutes.sale,
+              builder: (context, state) => const SaleScreen(),
+            ),
+          ],
         ),
-        GoRoute(
-          path: AppRoutes.product,
-          builder: (context, state) => const ProductScreen(),
+        StatefulShellBranch(
+          navigatorKey: GlobalKey<NavigatorState>(),
+          routes: [
+            GoRoute(
+              path: AppRoutes.product,
+              builder: (context, state) => const ProductScreen(),
+            ),
+          ],
         ),
-        GoRoute(
-          path: AppRoutes.profile,
-          builder: (context, state) => const ProfileScreen(),
+        StatefulShellBranch(
+          navigatorKey: GlobalKey<NavigatorState>(),
+          routes: [
+            GoRoute(
+              path: AppRoutes.profile,
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
         ),
       ],
     ),
@@ -171,7 +208,7 @@ final GoRouter _router = GoRouter(
         final id = state.pathParameters['id'];
         final image = state.pathParameters['image'];
         final name = state.pathParameters['name'];
-        return UpdateProductTypeScreen(id: id!, image: image!, name: name!,);
+        return UpdateProductTypeScreen(id: id!, image: image!, name: name!);
       },
     ),
     // Removed duplicate product route
