@@ -1,9 +1,17 @@
 // ignore_for_file: library_private_types_in_public_api, use_super_parameters, deprecated_member_use
 
+// =======================>> Dart Core
 import 'dart:async';
+
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
 import 'package:get/get_utils/src/extensions/internacionalization.dart';
+
+// =======================>> Shared Components
 import 'package:calendar/shared/entity/helper/colors.dart';
+
 
 class SecondarySearchField extends StatefulWidget {
   final Function(String)? onSearchChanged;

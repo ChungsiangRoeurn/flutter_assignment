@@ -1,17 +1,29 @@
+// =======================>> Dart Core
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
-import 'package:animate_do/animate_do.dart';
-import 'package:calendar/app_routes.dart';
-import 'package:calendar/providers/global/auth_provider.dart';
-import 'package:calendar/providers/global/setting_provider.dart';
-import 'package:calendar/shared/component/elevatedbutton_.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
+
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+// =======================>> Third-party Packages
+import 'package:animate_do/animate_do.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/global/auth_provider.dart';
+import 'package:calendar/providers/global/setting_provider.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/component/elevatedbutton_.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+
+// =======================>> Local Utilities
+import 'package:calendar/app_routes.dart';
+
 
 class Onboarding3 extends StatefulWidget {
   final bool buildButtons;

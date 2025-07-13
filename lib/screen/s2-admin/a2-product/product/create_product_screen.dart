@@ -1,16 +1,25 @@
-import 'package:another_flushbar/flushbar.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:calendar/providers/local/product/create_product_provider.dart';
-import 'package:calendar/providers/local/product_provider.dart';
-import 'package:calendar/shared/component/bottom_appbar.dart';
-import 'package:calendar/shared/component/bottom_selection.dart';
-import 'package:calendar/shared/component/build_selection_map.dart';
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+// =======================>> Dart Core
 import 'dart:convert';
 import 'dart:io';
 
+// =======================>> Flutter Core
+import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
+import 'package:another_flushbar/flushbar.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/local/product_provider.dart';
+import 'package:calendar/providers/local/product/create_product_provider.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/component/bottom_appbar.dart';
+import 'package:calendar/shared/component/bottom_selection.dart';
+import 'package:calendar/shared/component/build_selection_map.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+
 
 class CreateProductsScreen extends StatefulWidget {
   const CreateProductsScreen({super.key});

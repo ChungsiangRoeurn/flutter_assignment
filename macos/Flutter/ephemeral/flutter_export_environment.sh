@@ -1,7 +1,7 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=/opt/homebrew/Caskroom/flutter/3.29.1/flutter"
-export "FLUTTER_APPLICATION_PATH=/Users/camcyber/Desktop/POS V3 Git Lab/mobile-v3"
+export "FLUTTER_ROOT=C:\flutter\src\flutter"
+export "FLUTTER_APPLICATION_PATH=X:\Project\1. pos\mobile-v3"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_BUILD_DIR=build"
 export "FLUTTER_BUILD_NAME=1.0.0"

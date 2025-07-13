@@ -1,34 +1,58 @@
+// =======================>> Flutter Core
+import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+// =======================>> App Routes
+import 'package:calendar/app_routes.dart';
+
+// =======================>> Middleware
+import 'package:calendar/middleware/auth_middleware.dart';
 import 'package:calendar/middleware/network_middleware.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/global/auth_provider.dart';
 import 'package:calendar/providers/global/network_provider.dart';
 import 'package:calendar/providers/global/setting_provider.dart';
-import 'package:calendar/services/network_service.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/local/home_provider.dart';
-import 'package:calendar/providers/local/product/create_product_provider.dart';
 import 'package:calendar/providers/local/product_provider.dart';
+import 'package:calendar/providers/local/product/create_product_provider.dart';
 import 'package:calendar/providers/local/product_type_provider.dart';
 import 'package:calendar/providers/local/sale_provider.dart';
+
+// =======================>> Screens - S1 Account
+import 'package:calendar/screen/s1-account/login_screen.dart';
+import 'package:calendar/screen/s1-account/profile_screen_2.dart';
+
+// =======================>> Screens - S2 Admin - A1 Home
+import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
+
+// =======================>> Screens - S2 Admin - A2 Product
+import 'package:calendar/screen/s2-admin/a2-product/product_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/create_product_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/detail_product.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/update_product_screen.dart';
-import 'package:calendar/screen/s2-admin/a2-product/product_screen.dart';
+
+// =======================>> Screens - S2 Admin - A2 Product Type
+import 'package:calendar/screen/s2-admin/a2-product/product_type_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product_type/create_product_type_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product_type/update_product_type_screen.dart';
-import 'package:calendar/screen/s2-admin/a2-product/product_type_screen.dart';
-import 'package:calendar/screen/s2-admin/a3-sale/sale_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:go_router/go_router.dart';
-import 'package:calendar/app_routes.dart';
-import 'package:calendar/middleware/auth_middleware.dart';
-import 'package:calendar/providers/global/auth_provider.dart';
 
-import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
-import 'package:calendar/screen/s1-account/login_screen.dart';
-import 'package:calendar/screen/s1-account/profile_screen.dart';
+// =======================>> Screens - S2 Admin - A3 Sale
+import 'package:calendar/screen/s2-admin/a3-sale/sale_screen.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/entity/helper/colors.dart';
+
+// =======================>> Services
+import 'package:calendar/services/network_service.dart';
+
+// =======================>> Utilities
 import 'package:calendar/utils/dio.client.dart';
 
-import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -164,7 +188,7 @@ final GoRouter _router = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.profile,
-              builder: (context, state) => const ProfileScreen(),
+              builder: (context, state) => const ProfileScreen2(),
             ),
           ],
         ),

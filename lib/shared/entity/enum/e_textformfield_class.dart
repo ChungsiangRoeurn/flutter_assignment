@@ -1,10 +1,13 @@
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+// =======================>> Local Helpers
 import '../helper/font.dart';
 import 'e_font.dart';
 import 'e_validation_class.dart';
 import 'e_variable.dart';
+
 
 String parttern =
     r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z ]{2,}))$';

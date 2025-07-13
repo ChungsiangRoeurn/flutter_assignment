@@ -1,6 +1,12 @@
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
-import 'package:calendar/services/sale_service.dart';
+
+// =======================>> Third-party Packages
 import 'package:intl/intl.dart';
+
+// =======================>> Local Services
+import 'package:calendar/services/sale_service.dart';
+
 
 class SaleProvider extends ChangeNotifier {
   bool _isLoading = false;

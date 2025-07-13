@@ -30,13 +30,21 @@
 //     );
 //   }
 // }
+// =======================>> Flutter Core
+import 'package:flutter/material.dart';
+
+// =======================>> Providers Components
 import 'package:calendar/providers/global/auth_provider.dart';
 import 'package:calendar/providers/global/setting_provider.dart';
+import 'package:provider/provider.dart';
+
+// =======================>> Screens
 import 'package:calendar/screen/onboading/onboarding3.dart';
 import 'package:calendar/screen/s1-account/login_screen.dart';
+
+// =======================>> Shared Components
 import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+
 
 class AuthMiddleware extends StatelessWidget {
   final Widget child;

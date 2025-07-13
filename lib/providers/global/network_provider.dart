@@ -1,8 +1,12 @@
-// providers/network_provider.dart
+// =======================>> Dart Core
 import 'dart:async' show StreamSubscription;
 
-import 'package:calendar/services/network_service.dart';
+// =======================>> Flutter Core
 import 'package:flutter/foundation.dart';
+
+// =======================>> Local Services
+import 'package:calendar/services/network_service.dart';
+
 
 class NetworkProvider with ChangeNotifier {
   bool _isConnected = true; // Default to true to avoid initial flicker
