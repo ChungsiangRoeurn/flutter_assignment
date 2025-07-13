@@ -1,6 +1,8 @@
-import 'package:calendar/providers/sample_provider.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
 
+// =======================>> Providers Components
+import 'package:calendar/providers/sample_provider.dart';
 import 'package:provider/provider.dart';
 
 class SampleScreen extends StatefulWidget {
@@ -20,32 +22,32 @@ class _SampleScreenState extends State<SampleScreen> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-        create: (_) => SampleProvider(),
-        child: Consumer<SampleProvider>(
-            builder: (context, evaluateProvider, child) {
+      create: (_) => SampleProvider(),
+      child: Consumer<SampleProvider>(
+        builder: (context, evaluateProvider, child) {
           return Scaffold(
             backgroundColor: Colors.grey[100],
-            appBar: AppBar(
-              title: Text('Sample'),
-              centerTitle: true,
-            ),
+            appBar: AppBar(title: Text('Sample'), centerTitle: true),
             body: RefreshIndicator(
               key: _refreshIndicatorKey,
               color: Colors.blue[800],
               backgroundColor: Colors.white,
               onRefresh: () => _refreshData(evaluateProvider),
-              child: evaluateProvider.isLoading
-                  ? Center(child: Text('Loading...'))
-                  : SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Text('Sample'),
+              child:
+                  evaluateProvider.isLoading
+                      ? Center(child: Text('Loading...'))
+                      : SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text('Sample'),
+                        ),
                       ),
-                    ),
             ),
           );
-        }));
+        },
+      ),
+    );
   }
 }
 

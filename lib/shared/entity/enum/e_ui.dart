@@ -1,13 +1,17 @@
-
+// =======================>> Third-party Packages
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+// =======================>> Flutter Core
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+// =======================>> Local Helpers
 import '../helper/font.dart';
 import 'e_font.dart';
 import 'e_variable.dart';
+
 
 class UI{
   

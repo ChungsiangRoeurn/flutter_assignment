@@ -1,7 +1,12 @@
+// =======================>> Dart Core
 import 'dart:io';
 
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Shared Components
 import 'package:calendar/shared/entity/enum/e_variable.dart';
+
 
 class SafeCircleAvatar extends StatelessWidget {
   final String? imageUrl;

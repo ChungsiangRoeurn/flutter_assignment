@@ -1,16 +1,26 @@
+// =======================>> Dart Core
 import 'dart:math';
 import 'dart:math' as math;
-import 'package:calendar/shared/entity/enum/e_variable.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:calendar/providers/global/auth_provider.dart';
-import 'package:calendar/providers/local/home_provider.dart';
-import 'package:calendar/shared/component/role_swiching.dart';
-import 'package:calendar/shared/skeleton/home_skeleton.dart';
+
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
 import 'package:intl/intl.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/global/auth_provider.dart';
+import 'package:calendar/providers/local/home_provider.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/component/role_swiching.dart';
+import 'package:calendar/shared/entity/enum/e_variable.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+import 'package:calendar/shared/skeleton/home_skeleton.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

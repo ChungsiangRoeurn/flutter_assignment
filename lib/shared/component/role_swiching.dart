@@ -1,7 +1,10 @@
-import 'package:calendar/providers/global/auth_provider.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
 
+// =======================>> Providers Components
+import 'package:calendar/providers/global/auth_provider.dart';
 import 'package:provider/provider.dart';
+
 
 class RoleSwitcherDialog extends StatelessWidget {
   const RoleSwitcherDialog({super.key});

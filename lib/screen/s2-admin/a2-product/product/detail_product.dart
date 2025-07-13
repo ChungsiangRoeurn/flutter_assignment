@@ -1,10 +1,18 @@
-import 'package:calendar/shared/entity/enum/e_variable.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:calendar/providers/local/product/detail_product_provider.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/local/product/detail_product_provider.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/entity/enum/e_variable.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+
 
 class DetailProduct extends StatefulWidget {
   const DetailProduct({super.key, required this.id});

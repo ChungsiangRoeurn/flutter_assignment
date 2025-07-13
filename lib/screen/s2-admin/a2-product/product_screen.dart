@@ -1,10 +1,18 @@
-import 'package:calendar/app_routes.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:calendar/shared/component/bottom_appbar.dart';
-import 'package:calendar/providers/local/product_provider.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Routing
 import 'package:go_router/go_router.dart';
+import 'package:calendar/app_routes.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/local/product_provider.dart';
 import 'package:provider/provider.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/component/bottom_appbar.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+
 
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key});

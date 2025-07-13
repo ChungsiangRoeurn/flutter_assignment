@@ -1,5 +1,9 @@
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
 import 'package:flutter_device_type/flutter_device_type.dart';
+
 
 Color appBarColor = Colors.grey;
 

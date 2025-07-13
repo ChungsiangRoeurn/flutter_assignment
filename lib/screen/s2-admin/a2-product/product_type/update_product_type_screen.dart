@@ -1,16 +1,26 @@
-import 'package:another_flushbar/flushbar.dart';
-import 'package:calendar/shared/entity/enum/e_variable.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:calendar/providers/local/product_provider.dart';
-import 'package:calendar/providers/local/product_type/create_product_type_provider.dart';
-import 'package:calendar/providers/local/product_type_provider.dart';
-import 'package:calendar/shared/component/bottom_appbar.dart';
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+// =======================>> Dart Core
 import 'dart:convert';
 import 'dart:io';
-import 'package:provider/provider.dart';
+
+// =======================>> Flutter Core
+import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
+import 'package:another_flushbar/flushbar.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/local/product_provider.dart';
+import 'package:calendar/providers/local/product_type_provider.dart';
+import 'package:calendar/providers/local/product_type/create_product_type_provider.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/component/bottom_appbar.dart';
+import 'package:calendar/shared/entity/enum/e_variable.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+
 
 class UpdateProductTypeScreen extends StatefulWidget {
   const UpdateProductTypeScreen({
