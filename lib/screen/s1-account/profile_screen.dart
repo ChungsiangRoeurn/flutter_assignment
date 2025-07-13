@@ -2,7 +2,7 @@ import 'package:calendar/shared/component/bottom_appbar.dart';
 import 'package:calendar/shared/widget/helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/global/auth_provider.dart';
 
 import 'package:provider/provider.dart';

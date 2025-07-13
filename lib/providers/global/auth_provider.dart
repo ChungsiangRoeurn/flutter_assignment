@@ -28,6 +28,12 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setIsLoggedIn(bool value) {
+    _isLoggedIn = value;
+    notifyListeners();
+  }
+
+
   // Initialize
   AuthProvider() {
     handleCheckAuth();

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 
 class CustomElevatedButton extends StatelessWidget {
   final String label;

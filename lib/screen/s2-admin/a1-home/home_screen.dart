@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:math' as math;
-import 'package:calendar/entity/enum/e_variable.dart';
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/enum/e_variable.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/global/auth_provider.dart';
 import 'package:calendar/providers/local/home_provider.dart';
 import 'package:calendar/shared/component/role_swiching.dart';
