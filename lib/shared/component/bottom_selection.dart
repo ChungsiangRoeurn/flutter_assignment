@@ -1,5 +1,5 @@
 // Reusable Selection Field widget
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:flutter/material.dart';
 
 // Reusable Selection Field widget

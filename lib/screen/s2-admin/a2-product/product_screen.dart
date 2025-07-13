@@ -1,5 +1,5 @@
 import 'package:calendar/app_routes.dart';
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/shared/component/bottom_appbar.dart';
 import 'package:calendar/providers/local/product_provider.dart';
 import 'package:flutter/material.dart';

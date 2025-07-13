@@ -1,5 +1,5 @@
-import 'package:calendar/entity/enum/e_variable.dart';
-import 'package:calendar/entity/helper/colors.dart';
+import 'package:calendar/shared/entity/enum/e_variable.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/local/product_type_provider.dart';
 import 'package:calendar/shared/component/bottom_appbar.dart';
 import 'package:flutter/material.dart';
