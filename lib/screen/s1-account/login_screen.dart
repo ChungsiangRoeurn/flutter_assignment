@@ -34,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin(AuthProvider authProvider) async {
+  void  _handleLogin(AuthProvider authProvider) async {
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
       _showError('Please fill in all fields');
       return;
@@ -236,8 +236,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 24),
-                            const SizedBox(height: 20),
+                            // const SizedBox(height: 24),
+                            // const SizedBox(height: 20),
                           ],
                         ),
                       ),
