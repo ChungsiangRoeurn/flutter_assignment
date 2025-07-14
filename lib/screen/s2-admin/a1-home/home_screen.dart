@@ -89,9 +89,9 @@ String _getTimeBasedGreeting() {
   } else if (hour >= 12 && hour < 17) {
     return 'សាយយ័ន្តសួស្ដី';
   } else if (hour >= 17 && hour < 21) {
-    return 'Good Evening';
+    return 'សាយយ័ន្តសួស្ដី';
   } else {
-    return 'Good Night';
+    return 'រាត្រីសួរស្ដី';
   }
 }
 
@@ -185,7 +185,7 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        "$userName",
+                        "$greeting $userName",
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -214,13 +214,13 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
           padding: const EdgeInsets.only(right: 8.0),
           child: Row(
             children: [
-              _IconButton(
-                icon: Icons.download,
-                onPressed: () {
-                  // Add download functionality
-                },
-              ),
-              const SizedBox(width: 8.0),
+              // _IconButton(
+              //   icon: Icons.download,
+              //   onPressed: () {
+              //     // Add download functionality
+              //   },
+              // ),
+              // const SizedBox(width: 8.0),
               _IconButton(
                 icon: Icons.notifications,
                 onPressed: () {
@@ -228,15 +228,15 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
                 },
               ),
               // In your MainLayout's AppBar actions or somewhere appropriate
-              IconButton(
-                icon: const Icon(Icons.switch_account),
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => const RoleSwitcherDialog(),
-                  );
-                },
-              ),
+              // IconButton(
+              //   icon: const Icon(Icons.switch_account),
+              //   onPressed: () {
+              //     showDialog(
+              //       context: context,
+              //       builder: (context) => const RoleSwitcherDialog(),
+              //     );
+              //   },
+              // ),
             ],
           ),
         ),
@@ -813,14 +813,17 @@ class _IconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onPressed,
-      child: Container(
-        width: 36.0,
-        height: 36.0,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: HColors.darkgrey.withOpacity(0.1),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Container(
+          width: 36.0,
+          height: 36.0,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: HColors.darkgrey.withOpacity(0.1),
+          ),
+          child: Center(child: Icon(icon, color: HColors.darkgrey, size: 24.0)),
         ),
-        child: Center(child: Icon(icon, color: HColors.darkgrey, size: 24.0)),
       ),
     );
   }
