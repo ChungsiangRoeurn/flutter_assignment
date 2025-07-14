@@ -1,5 +1,9 @@
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
 import 'package:shimmer/shimmer.dart';
+
 
 class Skeleton extends StatelessWidget {
   const Skeleton({

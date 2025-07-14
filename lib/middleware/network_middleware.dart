@@ -1,7 +1,10 @@
-import 'package:calendar/providers/global/network_provider.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
 
+// =======================>> Providers Components
+import 'package:calendar/providers/global/network_provider.dart';
 import 'package:provider/provider.dart';
+
 class NetworkMiddleware extends StatefulWidget {
   final Widget child;
   const NetworkMiddleware({super.key, required this.child});

@@ -1,9 +1,16 @@
+// =======================>> Dart Core
 import 'dart:math';
 
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
 import 'package:intl/intl.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/entity/helper/colors.dart';
+
 
 class DonutPie extends StatelessWidget {
   final List<DonutPieData> data;

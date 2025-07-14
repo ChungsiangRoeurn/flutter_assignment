@@ -1,10 +1,13 @@
 
+// =======================>> Flutter Core
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+// =======================>> Local Helpers
 import '../helper/font.dart';
 import 'e_variable.dart';
+
 
 //////////////////
 ///Font Size Enumeration for using with stylishtext

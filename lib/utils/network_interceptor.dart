@@ -1,8 +1,13 @@
-
-import 'package:calendar/providers/global/network_provider.dart';
-import 'package:dio/dio.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-party Packages
+import 'package:dio/dio.dart';
+
+// =======================>> Providers Components
+import 'package:calendar/providers/global/network_provider.dart';
 import 'package:provider/provider.dart';
+
 
 class NetworkInterceptor extends Interceptor {
   final BuildContext context;

@@ -1,10 +1,16 @@
-import 'package:calendar/shared/entity/helper/colors.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Providers Components
 import 'package:calendar/providers/global/auth_provider.dart';
 import 'package:provider/provider.dart';
+
+// =======================>> Shared Components
+import 'package:calendar/shared/entity/helper/colors.dart';
+
+// =======================>> Local Utilities
 import 'package:go_router/go_router.dart';
 import 'package:calendar/app_routes.dart';
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
