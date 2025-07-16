@@ -194,7 +194,7 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
                 final isCurrent = roleId == currentRoleId;
 
                 return ListTile(
-                  leading: Icon(Icons.person,color: HColors.darkgrey,),
+                  leading: Icon(Icons.person, color: HColors.darkgrey),
                   title: Text(role['name']),
                   trailing:
                       isCurrent
@@ -204,7 +204,7 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
                     if (isCurrent) return;
 
                     Navigator.pop(context); // Close the bottom sheet
-                    print("✅ Bottom sheet dismissed");
+                    // print("✅ Bottom sheet dismissed");
 
                     final navigator = Navigator.of(context);
                     showDialog(
@@ -221,32 +221,32 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
                       );
 
                       navigator.pop(); // Dismiss dialog
-                      print("✅ Loading dialog dismissed");
+                      // print("✅ Loading dialog dismissed");
 
                       // Always refresh user data after switch attempt to sync with the latest token
                       await _loadUserData();
 
-                      final updatedRole =
-                          await widget.authProvider.getCurrentRole();
-                      final message =
-                          roleId == updatedRole?['id'].toString()
-                              ? 'Switched to ${role['name']}'
-                              : '${role['name']} is already the current role';
-                      widget.scaffoldMessengerKey.currentState?.showSnackBar(
-                        SnackBar(content: Text(message)),
-                      );
-                      print("✅ SnackBar shown: $message");
-                      print(
-                        "🔍 Updated current role: ${updatedRole?['name']} (ID: ${updatedRole?['id']})",
-                      );
+                      // final updatedRole =
+                      //     await widget.authProvider.getCurrentRole();
+                      // final message =
+                      //     roleId == updatedRole?['id'].toString()
+                      //         ? 'Switched to ${role['name']}'
+                      //         : '${role['name']} is already the current role';
+                      // widget.scaffoldMessengerKey.currentState?.showSnackBar(
+                      //   SnackBar(content: Text(message)),
+                      // );
+                      // print("✅ SnackBar shown: $message");
+                      // print(
+                      //   "🔍 Updated current role: ${updatedRole?['name']} (ID: ${updatedRole?['id']})",
+                      // );
                     } catch (e) {
                       navigator.pop(); // Dismiss dialog
-                      print("✅ Loading dialog dismissed on error");
+                      // print("✅ Loading dialog dismissed on error");
 
-                      widget.scaffoldMessengerKey.currentState?.showSnackBar(
-                        SnackBar(content: Text('Failed to switch role: $e')),
-                      );
-                      print("❌ Error SnackBar shown: $e");
+                      // widget.scaffoldMessengerKey.currentState?.showSnackBar(
+                      //   SnackBar(content: Text('Failed to switch role: $e')),
+                      // );
+                      // print("❌ Error SnackBar shown: $e");
                     }
                   },
                 );
@@ -263,8 +263,8 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
     return AppBar(
       elevation: 0,
       automaticallyImplyLeading: false,
-      // leadingWidth: 150,
 
+      // leadingWidth: 150,
       leading: Padding(
         padding: const EdgeInsets.all(2),
         child: Stack(
@@ -290,7 +290,7 @@ class _UserProfileHeaderState extends State<UserProfileHeader> {
           ],
         ),
       ),
-      title: Text("ប្រព័ន្ធគ្រប់គ្រងការលក់",style: TextStyle(fontSize: 18),),
+      title: Text("ប្រព័ន្ធគ្រប់គ្រងការលក់", style: TextStyle(fontSize: 18)),
       centerTitle: true,
 
       actions: [
