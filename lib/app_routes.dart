@@ -16,4 +16,9 @@ class AppRoutes {
   static const String createProduct = '/create-product';
   static const String productDetail = '/product-detail';
   static const String updateProduct = '/product-update';
+
+
+  // cashier screen route
+  static const String order = '/order';
+  static const String cashierSale = '/cashier-sale';
 }

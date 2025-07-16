@@ -1,58 +1,39 @@
-// =======================>> Flutter Core
-import 'package:flutter/material.dart';
-
-// =======================>> Third-party Packages
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
-
-// =======================>> App Routes
-import 'package:calendar/app_routes.dart';
-
-// =======================>> Middleware
-import 'package:calendar/middleware/auth_middleware.dart';
 import 'package:calendar/middleware/network_middleware.dart';
-
-// =======================>> Providers Components
-import 'package:calendar/providers/global/auth_provider.dart';
 import 'package:calendar/providers/global/network_provider.dart';
 import 'package:calendar/providers/global/setting_provider.dart';
+import 'package:calendar/providers/local/order_provider.dart';
+import 'package:calendar/screen/s3-cashier/c1-order/order_screen.dart';
+
+import 'package:calendar/services/network_service.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
 import 'package:calendar/providers/local/home_provider.dart';
-import 'package:calendar/providers/local/product_provider.dart';
 import 'package:calendar/providers/local/product/create_product_provider.dart';
+import 'package:calendar/providers/local/product_provider.dart';
 import 'package:calendar/providers/local/product_type_provider.dart';
 import 'package:calendar/providers/local/sale_provider.dart';
-
-// =======================>> Screens - S1 Account
-import 'package:calendar/screen/s1-account/login_screen.dart';
-import 'package:calendar/screen/s1-account/profile_screen_2.dart';
-
-// =======================>> Screens - S2 Admin - A1 Home
-import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
-
-// =======================>> Screens - S2 Admin - A2 Product
-import 'package:calendar/screen/s2-admin/a2-product/product_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/create_product_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/detail_product.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/update_product_screen.dart';
-
-// =======================>> Screens - S2 Admin - A2 Product Type
-import 'package:calendar/screen/s2-admin/a2-product/product_type_screen.dart';
+import 'package:calendar/screen/s2-admin/a2-product/product_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product_type/create_product_type_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product_type/update_product_type_screen.dart';
-
-// =======================>> Screens - S2 Admin - A3 Sale
+import 'package:calendar/screen/s2-admin/a2-product/product_type_screen.dart';
 import 'package:calendar/screen/s2-admin/a3-sale/sale_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:go_router/go_router.dart';
+import 'package:calendar/app_routes.dart';
+import 'package:calendar/middleware/auth_middleware.dart';
+import 'package:calendar/providers/global/auth_provider.dart';
 
-// =======================>> Shared Components
-import 'package:calendar/shared/entity/helper/colors.dart';
-
-// =======================>> Services
-import 'package:calendar/services/network_service.dart';
-
-// =======================>> Utilities
+import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
+import 'package:calendar/screen/s1-account/login_screen.dart';
+import 'package:calendar/screen/s1-account/profile_screen.dart';
 import 'package:calendar/utils/dio.client.dart';
 
+import 'package:provider/provider.dart';
+
+import 'screen/s3-cashier/c2-sale/c_sale_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +63,8 @@ void main() async {
         ChangeNotifierProvider(create: (_) => CreateProductProvider()),
         ChangeNotifierProvider(create: (_) => ProductTypeProvider()),
         ChangeNotifierProvider(create: (_) => SettingProvider()),
+        ChangeNotifierProvider(create: (_) => OrderProvider()),
+
         ChangeNotifierProvider.value(value: networkProvider),
       ],
       child: const MyApp(),
@@ -188,7 +171,27 @@ final GoRouter _router = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.profile,
-              builder: (context, state) => const ProfileScreen2(),
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
+        ),
+
+        StatefulShellBranch(
+          navigatorKey: GlobalKey<NavigatorState>(),
+          routes: [
+            GoRoute(
+              path: AppRoutes.order,
+              builder: (context, state) => const OrderScreen(),
+            ),
+          ],
+        ),
+
+        StatefulShellBranch(
+          navigatorKey: GlobalKey<NavigatorState>(),
+          routes: [
+            GoRoute(
+              path: AppRoutes.cashierSale,
+              builder: (context, state) => const CashierSaleScreen(),
             ),
           ],
         ),
@@ -249,9 +252,12 @@ final GoRouter _router = GoRouter(
 );
 
 /// Main Layout with Enhanced Bottom Navigation Bar
+
 class MainLayout extends StatefulWidget {
   final Widget child;
-  const MainLayout({required this.child, super.key});
+  final VoidCallback? onRoleChanged;
+
+  const MainLayout({required this.child, this.onRoleChanged, super.key});
 
   @override
   State<MainLayout> createState() => _MainLayoutState();
@@ -259,102 +265,205 @@ class MainLayout extends StatefulWidget {
 
 class _MainLayoutState extends State<MainLayout> {
   int _currentIndex = 0;
+  bool _isAdmin = false;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAdminStatus();
+  }
+
+  Future<void> _checkAdminStatus() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final isAdmin = await authProvider.isAdmin();
+    setState(() {
+      _isAdmin = isAdmin;
+      _isLoading = false;
+    });
+  }
+
+  // Method to refresh admin status after role switch
+  Future<void> refreshAdminStatus() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final isAdmin = await authProvider.isAdmin();
+    setState(() {
+      _isAdmin = isAdmin;
+      // Reset current index based on new role
+      _currentIndex = 0;
+    });
+  }
+
+  // Check admin status if needed (for reactive updates)
+  void _checkAdminStatusIfNeeded() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final currentAdminStatus = await authProvider.isAdmin();
+    if (currentAdminStatus != _isAdmin) {
+      setState(() {
+        _isAdmin = currentAdminStatus;
+        _currentIndex = 0; // Reset to first tab
+        context.go(AppRoutes.order);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: widget.child,
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          // boxShadow: [
-          //   BoxShadow(
-          //     color: Colors.black12,
-          //     blurRadius: 10,
-          //     offset: Offset(0, -2),
-          //   ),
-          // ],
-          // borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            // Skip the middle add button (index 2)
-            if (index == 2) {
-              _showAddRequestBottomSheet(context);
-              return;
-            }
+    if (_isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
-            setState(() => _currentIndex = index);
+    return Consumer<AuthProvider>(
+      builder: (context, authProvider, child) {
+        // Check admin status whenever authProvider changes
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _checkAdminStatusIfNeeded();
+        });
 
-            switch (index) {
-              case 0:
-                context.go(AppRoutes.home);
-                break;
-              case 1:
-                context.go(AppRoutes.sale);
-                break;
-              case 3:
-                context.go(AppRoutes.product);
-                break;
-              case 4:
-                context.go(AppRoutes.profile);
-                break;
-            }
-          },
-          type: BottomNavigationBarType.fixed,
-          items: [
-            BottomNavigationBarItem(
-              icon: _buildNavIcon(Icons.home, 0),
-              activeIcon: _buildNavIcon(Icons.home, 0, active: true),
-              label: 'ទំព័រដើម',
-            ),
-            BottomNavigationBarItem(
-              icon: _buildNavIcon(Icons.production_quantity_limits, 1),
-              activeIcon: _buildNavIcon(
-                Icons.production_quantity_limits,
-                1,
-                active: true,
-              ),
-              label: 'ការលក់',
-            ),
-            BottomNavigationBarItem(
-              icon: GestureDetector(
-                onTap: () {
+        return Scaffold(
+          body: widget.child,
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(color: Colors.white),
+            child: BottomNavigationBar(
+              currentIndex: _currentIndex,
+              onTap: (index) {
+                if (_isAdmin && index == 2) {
                   _showAddRequestBottomSheet(context);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(6.0),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(50),
-                    color: HColors.blue,
-                  ),
-                  child: const Icon(
-                    Icons.add,
-                    size: 28.0,
-                    color: HColors.yellow,
-                  ),
-                ),
-              ),
-              label: '',
+                  return;
+                }
+
+                setState(() => _currentIndex = index);
+
+                if (_isAdmin) {
+                  switch (index) {
+                    case 0:
+                      context.go(AppRoutes.home);
+                      break;
+                    case 1:
+                      context.go(AppRoutes.sale);
+                      break;
+                    case 3:
+                      context.go(AppRoutes.product);
+                      break;
+                    case 4:
+                      context.go(AppRoutes.profile);
+                      break;
+                  }
+                } else {
+                  // Cashier navigation (Product, Sale, Profile)
+                  switch (index) {
+                    case 0:
+                      context.go(AppRoutes.order);
+                      break;
+                    case 1:
+                      context.go(AppRoutes.cashierSale);
+                      break;
+                    case 2:
+                      context.go(AppRoutes.profile);
+                      break;
+                  }
+                }
+              },
+              type: BottomNavigationBarType.fixed,
+              items:
+                  _isAdmin
+                      ? [
+                        BottomNavigationBarItem(
+                          icon: _buildNavIcon(Icons.home, 0),
+                          activeIcon: _buildNavIcon(
+                            Icons.home,
+                            0,
+                            active: true,
+                          ),
+                          label: 'ទំព័រដើម',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: _buildNavIcon(
+                            Icons.production_quantity_limits,
+                            1,
+                          ),
+                          activeIcon: _buildNavIcon(
+                            Icons.production_quantity_limits,
+                            1,
+                            active: true,
+                          ),
+                          label: 'ការលក់',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: GestureDetector(
+                            onTap: () {
+                              _showAddRequestBottomSheet(context);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(6.0),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(50),
+                                color: HColors.blue,
+                              ),
+                              child: const Icon(
+                                Icons.add,
+                                size: 28.0,
+                                color: HColors.yellow,
+                              ),
+                            ),
+                          ),
+                          label: '',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: _buildNavIcon(Icons.category_rounded, 3),
+                          activeIcon: _buildNavIcon(
+                            Icons.category_rounded,
+                            3,
+                            active: true,
+                          ),
+                          label: 'ផលិតផល',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: _buildNavIcon(Icons.person, 4),
+                          activeIcon: _buildNavIcon(
+                            Icons.person,
+                            4,
+                            active: true,
+                          ),
+                          label: 'គណនី',
+                        ),
+                      ]
+                      : [
+                        BottomNavigationBarItem(
+                          icon: _buildNavIcon(Icons.point_of_sale_outlined, 0),
+                          activeIcon: _buildNavIcon(
+                            Icons.point_of_sale,
+                            0,
+                            active: true,
+                          ),
+                          label: 'បញ្ជាទិញ',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: _buildNavIcon(
+                            Icons.receipt_rounded,
+                            1,
+                          ),
+                          activeIcon: _buildNavIcon(
+                            Icons.receipt,
+                            1,
+                            active: true,
+                          ),
+                          label: 'វិក្ក័យបត្រ',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: _buildNavIcon(Icons.person, 2),
+                          activeIcon: _buildNavIcon(
+                            Icons.person,
+                            2,
+                            active: true,
+                          ),
+                          label: 'គណនី',
+                        ),
+                      ],
             ),
-            BottomNavigationBarItem(
-              icon: _buildNavIcon(Icons.category_rounded, 3),
-              activeIcon: _buildNavIcon(
-                Icons.category_rounded,
-                3,
-                active: true,
-              ),
-              label: 'ផលិតផល',
-            ),
-            BottomNavigationBarItem(
-              icon: _buildNavIcon(Icons.person, 4),
-              activeIcon: _buildNavIcon(Icons.person, 4, active: true),
-              label: 'គណនី',
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -372,25 +481,22 @@ class _MainLayoutState extends State<MainLayout> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // const SizedBox(height: 16.0),
               _buildBottomSheetOption(
                 icon: Icons.category_rounded,
                 label: 'ផលិតផល',
                 onTap: () {
+                  Navigator.pop(context);
                   context.push(AppRoutes.createProduct);
-                  // Add your navigation logic here
                 },
               ),
-              // const SizedBox(height: 12.0),
               _buildBottomSheetOption(
                 icon: Icons.category_rounded,
                 label: 'ប្រភេទផលិតផល',
                 onTap: () {
+                  Navigator.pop(context);
                   context.push(AppRoutes.createProductType);
-                  // Add your navigation logic here
                 },
               ),
-              // const SizedBox(height: 16.0),
             ],
           ),
         );
@@ -408,27 +514,18 @@ class _MainLayoutState extends State<MainLayout> {
       child: SafeArea(
         child: Container(
           padding: const EdgeInsets.all(5),
-          // decoration: BoxDecoration(
-          //   // color: Colors.white,
-          //   borderRadius: BorderRadius.circular(2.0),
-          // ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8.0),
-                // decoration: BoxDecoration(
-                //   // color: Colors.grey[200],
-                //   // shape: BoxShape.circle,
-                // ),
                 child: Icon(icon, size: 24.0, color: HColors.darkgrey),
               ),
               const SizedBox(width: 12.0),
               Text(
                 label,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 16.0,
                   fontWeight: FontWeight.w500,
-                  // color: Colors.grey.shade800,
                 ),
               ),
             ],
@@ -461,30 +558,18 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.grey[100]!, Colors.white],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                Expanded(child: child),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16.0),
-                  child: Text(
-                    '© ${DateTime.now().year} ${dotenv.env['APP_NAME']}',
-                    style: TextStyle(fontSize: 12.0, color: Colors.grey[600]),
-                  ),
-                ),
-              ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(child: child),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                '© ${DateTime.now().year} ${dotenv.env['APP_NAME']}',
+                style: TextStyle(fontSize: 12.0, color: Colors.grey[600]),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

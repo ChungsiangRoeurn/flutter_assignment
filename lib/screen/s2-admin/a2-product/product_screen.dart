@@ -13,7 +13,6 @@ import 'package:provider/provider.dart';
 import 'package:calendar/shared/component/bottom_appbar.dart';
 import 'package:calendar/shared/entity/helper/colors.dart';
 
-
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key});
 
@@ -121,32 +120,43 @@ class _ProductScreenState extends State<ProductScreen> {
                                 children: List.generate(categories.length, (
                                   index,
                                 ) {
+                                  final bool isSelected =
+                                      _selectedTabIndex == index;
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8.0,
                                     ),
                                     child: ChoiceChip(
-                                      label: Text(categories[index]),
-                                      checkmarkColor: Colors.white,
-                                      selected: _selectedTabIndex == index,
+                                      label: Text(
+                                        categories[index],
+                                        style: TextStyle(
+                                          color:
+                                              isSelected
+                                                  ? Color(0xFF1A73E8)
+                                                  : Color(
+                                                    0xFF5F6368,
+                                                  ), // Blue or Grey
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      selected: isSelected,
                                       onSelected: (selected) {
                                         setState(() {
                                           _selectedTabIndex = index;
                                         });
                                       },
-                                      selectedColor: HColors.blue,
-                                      labelStyle: TextStyle(
-                                        color:
-                                            _selectedTabIndex == index
-                                                ? Colors.white
-                                                : Colors.black,
-                                      ),
+                                      selectedColor: Color(
+                                        0xFFE8F0FE,
+                                      ), // Light blue background
+                                      backgroundColor: Colors.white,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(5),
+                                        borderRadius: BorderRadius.circular(12),
                                         side: BorderSide(
-                                          color: HColors.darkgrey.withOpacity(
-                                            0.1,
-                                          ),
+                                          color:
+                                              isSelected
+                                                  ? Colors.transparent
+                                                  : Color(0xFFDDDDDD),
+                                          width: 1,
                                         ),
                                       ),
                                     ),
@@ -154,7 +164,6 @@ class _ProductScreenState extends State<ProductScreen> {
                                 }),
                               ),
                             ),
-
                             // Product list
                             if (_filteredProducts(products, categories).isEmpty)
                               Center(
