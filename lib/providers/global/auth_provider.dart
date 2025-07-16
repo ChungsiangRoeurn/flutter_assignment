@@ -30,7 +30,7 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider() {
     handleCheckAuth();
   }
-
+  // Handle user login
   Future<void> handleLogin({
     required String username,
     required String password,
@@ -55,13 +55,13 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
+  // Handle user logout
   Future<void> handleLogout() async {
     _isLoggedIn = false;
     await _storage.deleteAll();
     notifyListeners();
   }
-
+  // Check authentication status
   Future<void> handleCheckAuth() async {
     try {
       _isChecking = true;
@@ -74,7 +74,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
+ // Validate token from secure storage
   Future<bool> _validateToken() async {
     try {
       String? token = await _storage.read(key: 'token');
@@ -100,7 +100,7 @@ class AuthProvider extends ChangeNotifier {
       return false;
     }
   }
-
+// Save authentication data to secure storage
   Future<void> saveAuthData(String token) async {
     try {
       // Decode JWT token
@@ -186,7 +186,7 @@ class AuthProvider extends ChangeNotifier {
       rethrow;
     }
   }
-
+// Switch user role API
   Future<bool> switchRoleApi({
     required String defRoleId,
     required String swRoleId,
@@ -267,7 +267,7 @@ class AuthProvider extends ChangeNotifier {
       rethrow;
     }
   }
-
+// Fetch current role from the token
   Future<Map<String, dynamic>?> getCurrentRole() async {
     try {
       String? token = await _storage.read(key: 'token');
@@ -328,7 +328,7 @@ class AuthProvider extends ChangeNotifier {
       return null;
     }
   }
-
+// Fetch user role from the token
   Future<String?> getUserRole() async {
     try {
       String? token = await _storage.read(key: 'token');
@@ -389,7 +389,7 @@ class AuthProvider extends ChangeNotifier {
       return null;
     }
   }
-
+  // Fetch user name
   Future<String?> getUserName() async {
     try {
       final name = await _storage.read(key: 'name');
@@ -400,7 +400,7 @@ class AuthProvider extends ChangeNotifier {
       return null;
     }
   }
-
+  // Fetch user email
   Future<String?> getUserEmail() async {
     try {
       final email = await _storage.read(key: 'email');
@@ -422,7 +422,37 @@ class AuthProvider extends ChangeNotifier {
       return null;
     }
   }
+  // last login time
+  Future<String?> getLastLoginTime() async {
+    try {
+      String? iatStr = await _storage.read(key: 'token_iat');
+      if (iatStr == null) {
+        print("❌ No iat found in secure storage");
+        return null;
+      }
 
+      // Convert iat (Unix timestamp in seconds) to DateTime
+      int iat = int.parse(iatStr);
+      DateTime loginTime = DateTime.fromMillisecondsSinceEpoch(iat * 1000);
+      DateTime now = DateTime.now();
+
+      // Calculate time difference
+      Duration difference = now.difference(loginTime);
+      int hours = difference.inHours;
+
+      if (hours < 1) {
+        return "${difference.inMinutes}m"; 
+      } else if (hours < 24) {
+        return "${hours}h"; 
+      } else {
+        return "${difference.inDays}d"; 
+      }
+    } catch (e) {
+      print("❌ Error calculating last login time: $e");
+      return null;
+    }
+  }
+  // Fetch user avatar
   Future<String?> getUserAvatar() async {
     try {
       final avatar = await _storage.read(key: 'avatar');
@@ -433,7 +463,7 @@ class AuthProvider extends ChangeNotifier {
       return null;
     }
   }
-
+  // Fetch user ID
   Future<List<dynamic>?> getAllRoles() async {
     try {
       String? rolesJson = await _storage.read(key: 'all_roles');

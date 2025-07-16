@@ -1,4 +1,5 @@
 // =======================>> Flutter Core
+import 'package:calendar/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
 // =======================>> Third-party Packages
@@ -25,6 +26,7 @@ class SaleProvider extends ChangeNotifier {
   SaleProvider() {
     // Fetch data when the provider is created
     getHome();
+    getDataCashier();
   }
   Future<void> getHome({
     String? from,
@@ -56,6 +58,38 @@ class SaleProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+    Future<void> getDataCashier({
+    String? from,
+    String? to,
+    String? cashier,
+    String? platform,
+    String? sort,
+    String? order,
+  }) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final response = await _saleService.getDataCashier(
+        from: from,
+        to: to,
+        cashier: cashier,
+        platform: platform,
+        sort: sort,
+        order: order,
+      );
+      _saleData = response;
+      _processSaleData();
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
 
   void _processSaleData() {
     if (_saleData == null || _saleData!['data'] == null) return;
