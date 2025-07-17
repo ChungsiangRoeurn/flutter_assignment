@@ -234,29 +234,26 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildBottomSheetOption(
-                icon: Icons.category_rounded,
-                label: 'ផលិតផល',
-                onTap: () {
-                  Navigator.pop(context);
-                  context.push(AppRoutes.createProduct);
-                },
-              ),
-              _buildBottomSheetOption(
-                icon: Icons.category_rounded,
-                label: 'ប្រភេទផលិតផល',
-                onTap: () {
-                  Navigator.pop(context);
-                  context.push(AppRoutes.createProductType);
-                },
-              ),
-            ],
-          ),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildBottomSheetOption(
+              icon: Icons.category_rounded,
+              label: 'ផលិតផល',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.createProduct);
+              },
+            ),
+            _buildBottomSheetOption(
+              icon: Icons.category_rounded,
+              label: 'ប្រភេទផលិតផល',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.createProductType);
+              },
+            ),
+          ],
         );
       },
     );
@@ -323,9 +320,9 @@ class _CashierMainLayoutState extends State<CashierMainLayout> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final currentPath = GoRouterState.of(context).uri.path;
-      print('CashierMainLayout: Current path = $currentPath, isCashierRoute = ${_isCashierRoute(currentPath)}');
+      // print('CashierMainLayout: Current path = $currentPath, isCashierRoute = ${_isCashierRoute(currentPath)}');
       if (!_isCashierRoute(currentPath)) {
-        print('CashierMainLayout: Redirecting to ${AppRoutes.order}');
+        // print('CashierMainLayout: Redirecting to ${AppRoutes.order}');
         context.go(AppRoutes.order);
         setState(() => _currentIndex = 0);
       }
@@ -424,7 +421,7 @@ class _MainLayoutState extends State<MainLayout> {
   Future<void> _checkAdminStatus() async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final isAdmin = await authProvider.isAdmin();
-    print('MainLayout: Initial isAdmin = $isAdmin');
+    // print('MainLayout: Initial isAdmin = $isAdmin');
     setState(() {
       _isAdmin = isAdmin;
       _isLoading = false;
@@ -437,7 +434,7 @@ class _MainLayoutState extends State<MainLayout> {
   Future<void> refreshAdminStatus() async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final isAdmin = await authProvider.isAdmin();
-    print('MainLayout: Refresh isAdmin = $isAdmin');
+    // print('MainLayout: Refresh isAdmin = $isAdmin');
     setState(() {
       _isAdmin = isAdmin;
     });
@@ -451,7 +448,7 @@ class _MainLayoutState extends State<MainLayout> {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final currentAdminStatus = await authProvider.isAdmin();
     if (currentAdminStatus != _isAdmin) {
-      print('MainLayout: Role changed to isAdmin = $currentAdminStatus');
+      // print('MainLayout: Role changed to isAdmin = $currentAdminStatus');
       setState(() {
         _isAdmin = currentAdminStatus;
       });
@@ -464,12 +461,12 @@ class _MainLayoutState extends State<MainLayout> {
 
   void _navigateToRoleHome(BuildContext context) {
     final currentPath = GoRouterState.of(context).uri.path;
-    print('MainLayout: Current path = $currentPath, isAdmin = $_isAdmin');
+    // print('MainLayout: Current path = $currentPath, isAdmin = $_isAdmin');
     if (_isAdmin && !_isAdminRoute(currentPath)) {
-      print('MainLayout: Redirecting to ${AppRoutes.home}');
+      // print('MainLayout: Redirecting to ${AppRoutes.home}');
       context.go(AppRoutes.home);
     } else if (!_isAdmin && !_isCashierRoute(currentPath)) {
-      print('MainLayout: Redirecting to ${AppRoutes.order}');
+      // print('MainLayout: Redirecting to ${AppRoutes.order}');
       context.go(AppRoutes.order);
     }
   }
