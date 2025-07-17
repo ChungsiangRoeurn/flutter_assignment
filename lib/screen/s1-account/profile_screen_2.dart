@@ -201,7 +201,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
       final phone = await widget.authProvider.getUserPhone();
       final email = await widget.authProvider.getUserEmail();
       final role = await widget.authProvider.getUserRole();
-      final lastLoginTime = await widget.authProvider.getLastLoginTime();
+      final lastLoginTime = await widget.authProvider.getLastUpdated();
 
       print("🔍 Loading user data - Name: $name, Role: $role,");
       if (mounted) {
