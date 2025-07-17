@@ -2,6 +2,7 @@ import 'package:calendar/middleware/network_middleware.dart';
 import 'package:calendar/providers/global/network_provider.dart';
 import 'package:calendar/providers/global/setting_provider.dart';
 import 'package:calendar/providers/local/order_provider.dart';
+import 'package:calendar/screen/s1-account/profile_screen_2.dart';
 import 'package:calendar/screen/s3-cashier/c1-order/order_screen.dart';
 
 import 'package:calendar/services/network_service.dart';
@@ -28,7 +29,6 @@ import 'package:calendar/providers/global/auth_provider.dart';
 
 import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
 import 'package:calendar/screen/s1-account/login_screen.dart';
-import 'package:calendar/screen/s1-account/profile_screen.dart';
 import 'package:calendar/utils/dio.client.dart';
 
 import 'package:provider/provider.dart';
@@ -569,7 +569,7 @@ final GoRouter _router = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.profile,
-              builder: (context, state) => const ProfileScreen(),
+              builder: (context, state) => const ProfileScreen2(),
             ),
           ],
         ),
