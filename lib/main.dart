@@ -160,6 +160,7 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
             if (index == 2) {
               _showAddRequestBottomSheet(context);
               return;
+              
             }
 
             setState(() => _currentIndex = index);
