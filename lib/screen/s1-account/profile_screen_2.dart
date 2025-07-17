@@ -1,4 +1,5 @@
 // =======================>> Flutter Core
+import 'package:calendar/shared/entity/enum/e_variable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -24,6 +25,8 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
   final storage = FlutterSecureStorage();
   String? userName;
   String? userAvatar;
+  String? userPhone;
+  String? userEmail;
   String? userRole;
   bool isLoading = true;
 
@@ -38,13 +41,17 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
     try {
       final name = await authProvider.getUserName();
       final avatar = await authProvider.getUserAvatar();
+      final email = await authProvider.getUserEmail();
+      final phone = await authProvider.getUserPhone();
       final role = await authProvider.getUserRole();
 
       if (mounted) {
         setState(() {
           userName = name ?? 'Unknown User';
           userAvatar = avatar;
+          userPhone = phone ?? 'No Phone';
           userRole = role ?? 'No Role';
+          userEmail = email ?? 'No Email';
           isLoading = false;
         });
       }
@@ -52,7 +59,9 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
       if (mounted) {
         setState(() {
           userName = 'Unknown User';
+          userPhone = 'No Phone';
           userRole = 'No Role';
+          userEmail = 'No Email';
           isLoading = false;
         });
       }
@@ -81,7 +90,8 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
                   UserProfileHeaderAcc(
                     authProvider: authProvider,
                     userName: userName,
-                    userEmail: userRole,
+                    userEmail: userEmail,
+                    userPhone: userPhone,
                   ),
                   SizedBox(height: 4),
                   // Profile Actions
@@ -150,17 +160,18 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
   }
 }
 
-// ::: Class-c1 > UserProfileHeaderAcc (StatefulWidget)
 class UserProfileHeaderAcc extends StatefulWidget {
   final AuthProvider authProvider;
   final String? userName;
   final String? userEmail;
+  final String? userPhone;
 
   const UserProfileHeaderAcc({
     super.key,
     required this.authProvider,
     this.userName,
     this.userEmail,
+    this.userPhone,
   });
 
   @override
@@ -169,6 +180,56 @@ class UserProfileHeaderAcc extends StatefulWidget {
 
 // ::: Class-sc1 > _UserProfileHeaderAccState (UserProfileHeaderAcc>)
 class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
+  String? userName;
+  String? userAvatar;
+  String? userRole;
+  String? userPhone;
+  String? userEmail;
+  String? lastLogin;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    try {
+      final name = await widget.authProvider.getUserName();
+      final avatar = await widget.authProvider.getUserAvatar();
+      final phone = await widget.authProvider.getUserPhone();
+      final email = await widget.authProvider.getUserEmail();
+      final role = await widget.authProvider.getUserRole();
+      final lastLoginTime = await widget.authProvider.getLastUpdated();
+
+      print("🔍 Loading user data - Name: $name, Role: $role,");
+      if (mounted) {
+        setState(() {
+          userName = name ?? 'Unknown User';
+          userAvatar = avatar;
+          userPhone = phone ?? 'No Phone';
+          userEmail = email ?? 'No Email';
+          userRole = role ?? 'No Role';
+          lastLogin = lastLoginTime ?? 'Unknown';
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      print("❌ Error loading user data: $e");
+      if (mounted) {
+        setState(() {
+          userName = 'Unknown User';
+          userRole = 'No Role';
+          userPhone = 'No Phone';
+          userEmail = 'No Email';
+          lastLogin = 'Unknown';
+          isLoading = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -182,29 +243,14 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
               width: MediaQuery.of(context).size.width,
               decoration: BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('assets/images/pos-back.jpg'),
+                  image: AssetImage('assets/images/pos1.png'),
                   fit: BoxFit.cover,
                 ),
               ),
             ),
 
             // Profile avatar
-            Positioned(
-              left: 16,
-              bottom: -40,
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.white,
-                    child: CircleAvatar(
-                      radius: 46,
-                      backgroundImage: AssetImage('assets/images/suvannet.png'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Positioned(left: 16, bottom: -40, child: _buildAvatar()),
           ],
         ),
         SizedBox(height: 48),
@@ -219,7 +265,8 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
               Row(
                 children: [
                   Text(
-                    'ចាន់ សុវ៉ាន់ណេត',
+                    // 'ចាន់ សុវ៉ាន់ណេត',
+                    widget.userName ?? 'Unknown User',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
@@ -256,7 +303,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                         Icon(Icons.phone, size: 13, color: Colors.grey[700]),
                         SizedBox(width: 4),
                         Text(
-                          '099 999 999',
+                          widget.userPhone ?? 'No Phone',
                           style: TextStyle(fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -281,7 +328,8 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                         SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            'borath.muniroath@gmail.com',
+                            widget.userEmail ?? 'No Email',
+                            // 'borath.muniroath@gmail.com',
                             style: TextStyle(fontSize: 12),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -310,7 +358,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                         ),
                         SizedBox(width: 4),
                         Text(
-                          '1h',
+                          lastLogin ?? 'Unknown',
                           style: TextStyle(fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -325,6 +373,51 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAvatar() {
+    Widget avatarImage;
+
+    if (userAvatar != null && userAvatar!.isNotEmpty) {
+      if (userAvatar!.startsWith('http')) {
+        avatarImage = Image.network(
+          userAvatar!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildDefaultAvatar(),
+        );
+      } else {
+        avatarImage = Image.network(
+          '$mainUrlFile$userAvatar',
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildDefaultAvatar(),
+        );
+      }
+    } else {
+      avatarImage = _buildDefaultAvatar();
+    }
+
+    return ClipOval(
+      child: Container(
+        width: 100, // radius * 2 (e.g., for radius 50)
+        height: 100,
+        color: Colors.grey.withOpacity(0.1),
+        child: avatarImage,
+      ),
+    );
+  }
+
+  Widget _buildDefaultAvatar() {
+    return Container(
+      width: 40.0,
+      height: 40.0,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.grey.withOpacity(0.5),
+      ),
+      child: const Center(
+        child: Icon(Icons.person, size: 24.0, color: Colors.white),
+      ),
     );
   }
 }

@@ -30,7 +30,7 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider() {
     handleCheckAuth();
   }
-
+  // Handle user login
   Future<void> handleLogin({
     required String username,
     required String password,
@@ -56,12 +56,14 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Handle user logout
   Future<void> handleLogout() async {
     _isLoggedIn = false;
     await _storage.deleteAll();
     notifyListeners();
   }
 
+  // Check authentication status
   Future<void> handleCheckAuth() async {
     try {
       _isChecking = true;
@@ -75,6 +77,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Validate token from secure storage
   Future<bool> _validateToken() async {
     try {
       String? token = await _storage.read(key: 'token');
@@ -101,6 +104,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Save authentication data to secure storage
   Future<void> saveAuthData(String token) async {
     try {
       // Decode JWT token
@@ -157,14 +161,8 @@ class AuthProvider extends ChangeNotifier {
       );
 
       // Save default role data
-      await _storage.write(
-        key: 'role_name',
-        value: defaultRole['name'] ?? '',
-      );
-      await _storage.write(
-        key: 'role_slug',
-        value: defaultRole['slug'] ?? '',
-      );
+      await _storage.write(key: 'role_name', value: defaultRole['name'] ?? '');
+      await _storage.write(key: 'role_slug', value: defaultRole['slug'] ?? '');
       await _storage.write(
         key: 'is_default_role',
         value: defaultRole['is_default']?.toString() ?? 'false',
@@ -172,7 +170,9 @@ class AuthProvider extends ChangeNotifier {
 
       // Save all roles
       await _storage.write(key: 'all_roles', value: json.encode(roles));
-      print("🔍 Saved role data - Name: ${defaultRole['name']}, Slug: ${defaultRole['slug']}, Roles: $roles");
+      print(
+        "🔍 Saved role data - Name: ${defaultRole['name']}, Slug: ${defaultRole['slug']}, Roles: $roles",
+      );
 
       // Save token expiration
       if (data['exp'] != null) {
@@ -187,6 +187,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Switch user role API
   Future<bool> switchRoleApi({
     required String defRoleId,
     required String swRoleId,
@@ -202,10 +203,15 @@ class AuthProvider extends ChangeNotifier {
       final message = response['message'] as String?;
       final newToken = response['token'] as String?;
 
-      print("🔍 API Response details - Message: $message, New Token: $newToken");
+      print(
+        "🔍 API Response details - Message: $message, New Token: $newToken",
+      );
 
-      if (message == 'This role is already set as default.' && newToken != null) {
-        print("🔍 Role ID $swRoleId is already default, updating with new token");
+      if (message == 'This role is already set as default.' &&
+          newToken != null) {
+        print(
+          "🔍 Role ID $swRoleId is already default, updating with new token",
+        );
         await saveAuthData(newToken); // Use the new token to update storage
         return false; // No switch occurred, but data is synced
       }
@@ -253,7 +259,9 @@ class AuthProvider extends ChangeNotifier {
       if (newDefaultRole == null) {
         throw Exception('No default role found in response token');
       }
-      print("🔍 New default role: ${newDefaultRole['name']} (ID: ${newDefaultRole['id']})");
+      print(
+        "🔍 New default role: ${newDefaultRole['name']} (ID: ${newDefaultRole['id']})",
+      );
 
       await saveAuthData(newToken);
       print("🔍 Token saved successfully");
@@ -268,6 +276,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Fetch current role from the token
   Future<Map<String, dynamic>?> getCurrentRole() async {
     try {
       String? token = await _storage.read(key: 'token');
@@ -321,7 +330,9 @@ class AuthProvider extends ChangeNotifier {
         return null;
       }
 
-      print("🔍 Fetched current role: ${defaultRole['name']} (ID: ${defaultRole['id']}, Slug: ${defaultRole['slug']})");
+      print(
+        "🔍 Fetched current role: ${defaultRole['name']} (ID: ${defaultRole['id']}, Slug: ${defaultRole['slug']})",
+      );
       return defaultRole as Map<String, dynamic>?;
     } catch (e) {
       print("❌ Error fetching current role: $e");
@@ -329,6 +340,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Fetch user role from the token
   Future<String?> getUserRole() async {
     try {
       String? token = await _storage.read(key: 'token');
@@ -382,7 +394,9 @@ class AuthProvider extends ChangeNotifier {
         return null;
       }
 
-      print("🔍 Fetched user role: ${defaultRole['name']} (Slug: ${defaultRole['slug']})");
+      print(
+        "🔍 Fetched user role: ${defaultRole['name']} (Slug: ${defaultRole['slug']})",
+      );
       return defaultRole['name'] as String?;
     } catch (e) {
       print("❌ Error fetching user role: $e");
@@ -390,6 +404,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Fetch user name
   Future<String?> getUserName() async {
     try {
       final name = await _storage.read(key: 'name');
@@ -401,6 +416,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Fetch user email
   Future<String?> getUserEmail() async {
     try {
       final email = await _storage.read(key: 'email');
@@ -423,6 +439,38 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Fetch user last login time
+  Future<String?> getLastUpdated() async {
+    try {
+      final iatStr = await _storage.read(key: 'created_at');
+      print("🔍 Fetched user last login at: $iatStr");
+
+      if (iatStr == null) {
+        print("❌ No 'created_at' found in secure storage");
+        return null;
+      }
+
+      final DateTime loginTime =
+          DateTime.parse(iatStr).toLocal(); 
+      final DateTime now = DateTime.now();
+      final Duration difference = now.difference(loginTime);
+
+      if (difference.inMinutes < 1) {
+        return "just now";
+      } else if (difference.inMinutes < 60) {
+        return "${difference.inMinutes}m";
+      } else if (difference.inHours < 24) {
+        return "${difference.inHours}h";
+      } else {
+        return "${difference.inDays}d";
+      }
+    } catch (e) {
+      print("❌ Error parsing or processing 'created_at': $e");
+      return null;
+    }
+  }
+
+  // Fetch user avatar
   Future<String?> getUserAvatar() async {
     try {
       final avatar = await _storage.read(key: 'avatar');
@@ -434,6 +482,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Fetch user ID
   Future<List<dynamic>?> getAllRoles() async {
     try {
       String? rolesJson = await _storage.read(key: 'all_roles');
