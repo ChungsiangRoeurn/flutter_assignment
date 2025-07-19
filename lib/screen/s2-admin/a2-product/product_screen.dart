@@ -139,6 +139,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
+                                      showCheckmark: false,
                                       selected: isSelected,
                                       onSelected: (selected) {
                                         setState(() {

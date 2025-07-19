@@ -50,8 +50,10 @@ class OrderProvider extends ChangeNotifier {
   Map<String, dynamic>? get productData => _productData;
   Map<String, dynamic>? get productType => _productType;
   List<CartItem> get cartItems => _cartItems;
-  int get cartItemCount => _cartItems.fold(0, (sum, item) => sum + item.quantity);
-  double get cartTotal => _cartItems.fold(0.0, (sum, item) => sum + item.totalPrice);
+  int get cartItemCount =>
+      _cartItems.fold(0, (sum, item) => sum + item.quantity);
+  double get cartTotal =>
+      _cartItems.fold(0.0, (sum, item) => sum + item.totalPrice);
 
   OrderProvider() {
     getHome();
@@ -72,27 +74,41 @@ class OrderProvider extends ChangeNotifier {
   }
 
   void addToCart(Map<String, dynamic> product) {
-    final existingIndex = _cartItems.indexWhere((item) => item.id == (product['id'] is int ? product['id'] : int.parse(product['id'].toString())));
-    
+    final existingIndex = _cartItems.indexWhere(
+      (item) =>
+          item.id ==
+          (product['id'] is int
+              ? product['id']
+              : int.parse(product['id'].toString())),
+    );
+
     if (existingIndex != -1) {
       _cartItems[existingIndex].quantity++;
     } else {
-      _cartItems.add(CartItem(
-        id: product['id'] is int ? product['id'] : int.parse(product['id'].toString()),
-        name: product['name'] as String,
-        code: product['code'] as String,
-        category: product['category'] as String,
-        unitPrice: product['unit_price'] is int ? product['unit_price'] : int.parse(product['unit_price'].toString()),
-        image: product['image'] as String,
-        quantity: 1,
-      ));
+      _cartItems.add(
+        CartItem(
+          id:
+              product['id'] is int
+                  ? product['id']
+                  : int.parse(product['id'].toString()),
+          name: product['name'] as String,
+          code: product['code'] as String,
+          category: product['category'] as String,
+          unitPrice:
+              product['unit_price'] is int
+                  ? product['unit_price']
+                  : int.parse(product['unit_price'].toString()),
+          image: product['image'] as String,
+          quantity: 1,
+        ),
+      );
     }
     notifyListeners();
   }
 
   void removeFromCart(int productId) {
     final existingIndex = _cartItems.indexWhere((item) => item.id == productId);
-    
+
     if (existingIndex != -1) {
       if (_cartItems[existingIndex].quantity > 1) {
         _cartItems[existingIndex].quantity--;
@@ -105,7 +121,7 @@ class OrderProvider extends ChangeNotifier {
 
   void updateQuantity(int productId, int newQuantity) {
     final existingIndex = _cartItems.indexWhere((item) => item.id == productId);
-    
+
     if (existingIndex != -1) {
       if (newQuantity <= 0) {
         _cartItems.removeAt(existingIndex);
