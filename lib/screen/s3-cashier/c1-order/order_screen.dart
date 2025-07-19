@@ -92,7 +92,6 @@ class _OrderScreenState extends State<OrderScreen> {
     showModalBottomSheet(
       useRootNavigator: true,
       isScrollControlled: false,
-
       context: context,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       builder: (context) {
@@ -217,7 +216,6 @@ class _OrderScreenState extends State<OrderScreen> {
             leading: Padding(
               padding: const EdgeInsets.all(2),
               child: Stack(
-                // alignment: Alignment.centerLeft,
                 children: [
                   Positioned(
                     top: -2,
@@ -229,7 +227,6 @@ class _OrderScreenState extends State<OrderScreen> {
                       fit: BoxFit.contain,
                     ),
                   ),
-
                   Image.asset(
                     'assets/logo/posmobile1.png',
                     width: 60,
@@ -244,7 +241,6 @@ class _OrderScreenState extends State<OrderScreen> {
               style: TextStyle(fontSize: 18),
             ),
             centerTitle: true,
-
             actions: [
               Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -290,148 +286,111 @@ class _OrderScreenState extends State<OrderScreen> {
                       ? Center(child: Text('Something went wrong'))
                       : SingleChildScrollView(
                         physics: AlwaysScrollableScrollPhysics(),
-                        child: Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Category tabs
-                              SizedBox(
-                                height: 50,
-                                child: ListView(
-                                  scrollDirection: Axis.horizontal,
-                                  children: List.generate(categories.length, (
-                                    index,
-                                  ) {
-                                    final bool isSelected =
-                                        _selectedTabIndex == index;
-                                    return Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8.0,
-                                      ),
-                                      child: ChoiceChip(
-                                        label: Text(
-                                          categories[index],
-                                          style: TextStyle(
-                                            color:
-                                                isSelected
-                                                    ? Color(0xFF1A73E8)
-                                                    : Color(
-                                                      0xFF5F6368,
-                                                    ), // Blue or Grey
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        selected: isSelected,
-                                        onSelected: (selected) {
-                                          setState(() {
-                                            _selectedTabIndex = index;
-                                          });
-                                        },
-                                        selectedColor: Color(
-                                          0xFFE8F0FE,
-                                        ), // Light blue background
-                                        backgroundColor: Colors.white,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          side: BorderSide(
-                                            color:
-                                                isSelected
-                                                    ? Colors.transparent
-                                                    : Color(0xFFDDDDDD),
-                                            width: 1,
-                                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Category tabs
+                            SizedBox(
+                              height: 50,
+                              child: ListView(
+                                scrollDirection: Axis.horizontal,
+                                children: List.generate(categories.length, (
+                                  index,
+                                ) {
+                                  final bool isSelected =
+                                      _selectedTabIndex == index;
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8.0,
+                                    ),
+                                    child: ChoiceChip(
+                                      label: Text(
+                                        categories[index],
+                                        style: TextStyle(
+                                          color:
+                                              isSelected
+                                                  ? Color(0xFF1A73E8)
+                                                  : Color(
+                                                    0xFF5F6368,
+                                                  ), // Blue or Grey
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                    );
-                                  }),
-                                ),
+                                      selected: isSelected,
+                                      onSelected: (selected) {
+                                        setState(() {
+                                          _selectedTabIndex = index;
+                                        });
+                                      },
+                                      selectedColor: Color(
+                                        0xFFE8F0FE,
+                                      ), // Light blue background
+                                      backgroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        side: BorderSide(
+                                          color:
+                                              isSelected
+                                                  ? Colors.transparent
+                                                  : Color(0xFFDDDDDD),
+                                          width: 1,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
                               ),
+                            ),
 
-                              // Product list
-                              if (_filteredProducts(
-                                products,
-                                categories,
-                              ).isEmpty)
-                                Center(
-                                  child: const Padding(
-                                    padding: EdgeInsets.all(16.0),
-                                    child: Text('គ្មានទិន្នន័យ'),
-                                  ),
-                                )
-                              else
-                                // Column(
-                                //   children: List.generate(
-                                //     _filteredProducts(
-                                //       products,
-                                //       categories,
-                                //     ).length,
-                                //     (index) {
-                                //       final product =
-                                //           _filteredProducts(
-                                //             products,
-                                //             categories,
-                                //           )[index];
-                                //       return InkWell(
-                                //         // onTap: () {
-                                //         //   context.push(
-                                //         //     '/product-detail/${product['id']}',
-                                //         //   );
-                                //         // },
-                                //         child: ProductItem(
-                                //           product: product,
-                                //           category:
-                                //               '${product['category']} | ${product['code']}',
-                                //           name: product['name'],
-                                //           price: product['price'],
-                                //           image: product['image'],
-                                //         ),
-                                //       );
-                                //     },
-                                //   ),
-                                // ),
-                                GridView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  gridDelegate:
-                                      const SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 2,
-                                        childAspectRatio:
-                                            0.8, // Adjust this ratio to match your design
-                                        crossAxisSpacing: 8,
-                                        mainAxisSpacing: 8,
-                                      ),
-                                  itemCount:
+                            // Product list
+                            if (_filteredProducts(products, categories).isEmpty)
+                              Center(
+                                child: const Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: Text('គ្មានទិន្នន័យ'),
+                                ),
+                              )
+                            else
+                              GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      childAspectRatio:
+                                          0.8, // Adjust this ratio to match your design
+                                      crossAxisSpacing: 0.5,
+                                      mainAxisSpacing: 0.5,
+                                    ),
+                                itemCount:
+                                    _filteredProducts(
+                                      products,
+                                      categories,
+                                    ).length,
+                                itemBuilder: (context, index) {
+                                  final product =
                                       _filteredProducts(
                                         products,
                                         categories,
-                                      ).length,
-                                  itemBuilder: (context, index) {
-                                    final product =
-                                        _filteredProducts(
-                                          products,
-                                          categories,
-                                        )[index];
-                                    return InkWell(
-                                      // onTap: () {
-                                      //   context.push(
-                                      //     '/product-detail/${product['id']}',
-                                      //   );
-                                      // },
-                                      child: ProductItem(
-                                        product: product,
-                                        category:
-                                            '${product['category']} | ${product['code']}',
-                                        name: product['name'],
-                                        price: product['price'],
-                                        image: product['image'],
-                                      ),
-                                    );
-                                  },
-                                ),
-                            ],
-                          ),
+                                      )[index];
+                                  return InkWell(
+                                    // onTap: () {
+                                    //   context.push(
+                                    //     '/product-detail/${product['id']}',
+                                    //   );
+                                    // },
+                                    child: ProductItem(
+                                      product: product,
+                                      category:
+                                          '${product['category']} | ${product['code']}',
+                                      name: product['name'],
+                                      price: product['price'],
+                                      image: product['image'],
+                                    ),
+                                  );
+                                },
+                              ),
+                          ],
                         ),
                       ),
             ),
@@ -1089,8 +1048,6 @@ class ProductItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
-        // margin: const EdgeInsets.all(6),
-        // padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -1106,64 +1063,27 @@ class ProductItem extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Product image
-            Column(
-              children: [
-                // Product
-                Flexible(
-                  child: Container(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width - 36,
-                    ),
-                    child: Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black87,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-
-                // Price
-                Flexible(
-                  child: Container(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width - 36,
-                    ),
-                    child: Text(
-                      price,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.green,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            // const SizedBox(height: 10),
+            // Product image and quantity controls
             Stack(
               children: [
-                AspectRatio(
-                  aspectRatio: 1,
-                  child: Image.network(
-                    'https://pos-v2-file.uat.camcyber.com/$image',
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder:
-                        (context, error, stackTrace) => Container(
-                          color: Colors.grey[300],
-                          child: const Icon(Icons.error, color: Colors.red),
-                        ),
+                Container(
+                  height: 150, // Set height for the image container
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      topRight: Radius.circular(8),
+                    ),
+                    image: DecorationImage(
+                      image: NetworkImage(
+                        'https://pos-v2-file.uat.camcyber.com/$image',
+                      ),
+                      fit: BoxFit.fitHeight,
+                      onError:
+                          (exception, stackTrace) => Container(
+                            color: Colors.grey[300],
+                            child: const Icon(Icons.error, color: Colors.red),
+                          ),
+                    ),
                   ),
                 ),
                 Positioned(
@@ -1228,7 +1148,7 @@ class ProductItem extends StatelessWidget {
                                 icon: Icon(
                                   Icons.add,
                                   color: HColors.darkgrey.withOpacity(0.8),
-                                  size: 20,
+                                  size: 24,
                                 ),
                               ),
                             ],
@@ -1239,6 +1159,48 @@ class ProductItem extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            // Product details
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Product name
+                  Container(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width - 36,
+                    ),
+                    child: Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black87,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  // Price
+                  Container(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width - 36,
+                    ),
+                    child: Text(
+                      price,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.green,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
