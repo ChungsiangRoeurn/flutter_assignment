@@ -160,6 +160,7 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
   }
 }
 
+// ::: Class-c1 > UserProfileHeaderAcc (StatefulWidget)
 class UserProfileHeaderAcc extends StatefulWidget {
   final AuthProvider authProvider;
   final String? userName;
@@ -312,12 +313,10 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                   ),
 
                   // Separator
-                  SizedBox(width: 6),
                   Text(
                     '|',
                     style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                   ),
-                  SizedBox(width: 6),
 
                   // Email
                   Flexible(
@@ -339,12 +338,12 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                   ),
 
                   // Separator
-                  SizedBox(width: 6),
+                  // SizedBox(width: 6),
                   Text(
                     '|',
                     style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                   ),
-                  SizedBox(width: 6),
+                  // SizedBox(width: 6),
 
                   // Last login
                   Flexible(
