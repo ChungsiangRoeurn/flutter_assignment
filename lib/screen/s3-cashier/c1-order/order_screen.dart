@@ -4,6 +4,7 @@ import 'package:calendar/providers/local/order_provider.dart';
 import 'package:calendar/screen/s3-cashier/c1-order/reciept_screen.dart';
 import 'package:calendar/services/order_service.dart';
 import 'package:calendar/shared/entity/enum/e_variable.dart';
+import 'package:calendar/shared/skeleton/order_skeleton.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -260,28 +261,7 @@ class _OrderScreenState extends State<OrderScreen> {
               onRefresh: () => _refreshData(provider),
               child:
                   provider.isLoading
-                      ? Center(
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            SizedBox(
-                              height: 60,
-                              width: 60,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.0,
-                              ),
-                            ),
-                            Text(
-                              'សូមរងចាំ',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
+                      ? const OrderSkeleton() // Replace with OrderSkeleton
                       : provider.error != null
                       ? Center(child: Text('Something went wrong'))
                       : SingleChildScrollView(
@@ -310,9 +290,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                           color:
                                               isSelected
                                                   ? Color(0xFF1A73E8)
-                                                  : Color(
-                                                    0xFF5F6368,
-                                                  ), // Blue or Grey
+                                                  : Color(0xFF5F6368),
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -322,10 +300,10 @@ class _OrderScreenState extends State<OrderScreen> {
                                           _selectedTabIndex = index;
                                         });
                                       },
-                                      selectedColor: Color(
-                                        0xFFE8F0FE,
-                                      ), // Light blue background
+                                      selectedColor: Color(0xFFE8F0FE),
                                       backgroundColor: Colors.white,
+                                      // This removes the default check icon
+                                      showCheckmark: false,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                         side: BorderSide(
@@ -923,7 +901,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                             }
                                           },
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.blueAccent,
+                                            backgroundColor: HColors.blue,
                                             foregroundColor: Colors.white,
                                           ),
                                           child: const Text('បញ្ជាទិញ'),
@@ -1103,7 +1081,7 @@ class ProductItem extends StatelessWidget {
                           color: Colors.white.withOpacity(0.85),
                           borderRadius: BorderRadius.circular(100),
                           border: Border.all(
-                            color: HColors.darkgrey.withOpacity(0.3),
+                            color: HColors.darkgrey.withOpacity(0.2),
                           ),
                         ),
                         child: Padding(
@@ -1147,7 +1125,7 @@ class ProductItem extends StatelessWidget {
                                 },
                                 icon: Icon(
                                   Icons.add,
-                                  color: HColors.darkgrey.withOpacity(0.8),
+                                  color: HColors.darkgrey,
                                   size: 24,
                                 ),
                               ),
