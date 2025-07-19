@@ -45,15 +45,15 @@ class _Onboarding3State extends State<Onboarding3>
     // 'assets/onboarding/4.gif',
   ];
   static const titles = <String>[
-    'onboarding1.title',
-    'onboarding2.title',
-    'onboarding3.title',
+    '',
+    '',
+    '',
     // 'onboarding4.title',
   ];
   static const subtitles = <String>[
-    'onboarding1.subtitle',
-    'onboarding2.subtitle',
-    'onboarding3.subtitle',
+    '',
+    '',
+    '',
     // 'onboarding4.subtitle',
   ];
 
