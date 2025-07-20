@@ -21,4 +21,5 @@ class AppRoutes {
   // cashier screen route
   static const String order = '/order';
   static const String cashierSale = '/cashier-sale';
+  static const String viewReceipt = '/view-receipt';
 }

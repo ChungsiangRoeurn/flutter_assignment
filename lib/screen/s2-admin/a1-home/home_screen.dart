@@ -3,7 +3,6 @@ import 'dart:math';
 import 'dart:math' as math;
 
 // =======================>> Flutter Core
-import 'package:calendar/services/sample_service.dart';
 import 'package:flutter/material.dart';
 
 // =======================>> Third-party Packages

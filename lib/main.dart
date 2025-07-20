@@ -1,17 +1,44 @@
+// =======================>> Flutter Core
+import 'package:flutter/material.dart';
+
+// =======================>> Third-Party Packages
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+// =======================>> App Routes
+import 'package:calendar/app_routes.dart';
+
+// =======================>> Middleware
+import 'package:calendar/middleware/auth_middleware.dart';
 import 'package:calendar/middleware/network_middleware.dart';
+
+// =======================>> Services & Utilities
+import 'package:calendar/services/network_service.dart';
+import 'package:calendar/utils/dio.client.dart';
+
+// =======================>> Providers - Global
+import 'package:calendar/providers/global/auth_provider.dart';
 import 'package:calendar/providers/global/network_provider.dart';
 import 'package:calendar/providers/global/setting_provider.dart';
-import 'package:calendar/providers/local/order_provider.dart';
-import 'package:calendar/screen/s1-account/profile_screen_2.dart';
-import 'package:calendar/screen/s3-cashier/c1-order/order_screen.dart';
 
-import 'package:calendar/services/network_service.dart';
-import 'package:calendar/shared/entity/helper/colors.dart';
+// =======================>> Providers - Local
 import 'package:calendar/providers/local/home_provider.dart';
+import 'package:calendar/providers/local/order_provider.dart';
 import 'package:calendar/providers/local/product/create_product_provider.dart';
 import 'package:calendar/providers/local/product_provider.dart';
 import 'package:calendar/providers/local/product_type_provider.dart';
 import 'package:calendar/providers/local/sale_provider.dart';
+
+// =======================>> Shared Helpers & Components
+import 'package:calendar/shared/entity/helper/colors.dart';
+
+// =======================>> Screens - Account
+import 'package:calendar/screen/s1-account/login_screen.dart';
+import 'package:calendar/screen/s1-account/profile_screen_2.dart';
+
+// =======================>> Screens - Admin
+import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/create_product_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/detail_product.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product/update_product_screen.dart';
@@ -20,20 +47,11 @@ import 'package:calendar/screen/s2-admin/a2-product/product_type/create_product_
 import 'package:calendar/screen/s2-admin/a2-product/product_type/update_product_type_screen.dart';
 import 'package:calendar/screen/s2-admin/a2-product/product_type_screen.dart';
 import 'package:calendar/screen/s2-admin/a3-sale/sale_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:go_router/go_router.dart';
-import 'package:calendar/app_routes.dart';
-import 'package:calendar/middleware/auth_middleware.dart';
-import 'package:calendar/providers/global/auth_provider.dart';
 
-import 'package:calendar/screen/s2-admin/a1-home/home_screen.dart';
-import 'package:calendar/screen/s1-account/login_screen.dart';
-import 'package:calendar/utils/dio.client.dart';
-
-import 'package:provider/provider.dart';
-
-import 'screen/s3-cashier/c2-sale/c_sale_screen.dart';
+// =======================>> Screens - Cashier
+import 'package:calendar/screen/s3-cashier/c1-order/order_screen.dart';
+import 'package:calendar/screen/s3-cashier/c2-sale/c_sale_screen2.dart';
+import 'package:calendar/screen/s3-cashier/c2-sale/detail_sale.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -128,7 +146,6 @@ class MyApp extends StatelessWidget {
   }
 }
 
-
 // Abstract base class for common layout functionality
 abstract class BaseMainLayout extends StatefulWidget {
   final Widget child;
@@ -160,7 +177,6 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
             if (index == 2) {
               _showAddRequestBottomSheet(context);
               return;
-              
             }
 
             setState(() => _currentIndex = index);
@@ -188,8 +204,8 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
               label: 'ទំព័រដើម',
             ),
             BottomNavigationBarItem(
-              icon: _buildNavIcon(Icons.production_quantity_limits, 1),
-              activeIcon: _buildNavIcon(Icons.production_quantity_limits, 1, active: true),
+              icon: _buildNavIcon(Icons.shopping_cart, 1),
+              activeIcon: _buildNavIcon(Icons.shopping_cart, 1, active: true),
               label: 'ការលក់',
             ),
             BottomNavigationBarItem(
@@ -212,7 +228,11 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
             ),
             BottomNavigationBarItem(
               icon: _buildNavIcon(Icons.category_rounded, 3),
-              activeIcon: _buildNavIcon(Icons.category_rounded, 3, active: true),
+              activeIcon: _buildNavIcon(
+                Icons.category_rounded,
+                3,
+                active: true,
+              ),
               label: 'ផលិតផល',
             ),
             BottomNavigationBarItem(
@@ -297,9 +317,10 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
       child: Icon(
         icon,
         size: 28.0,
-        color: active && _currentIndex == index
-            ? Theme.of(context).colorScheme.secondary
-            : HColors.darkgrey,
+        color:
+            active && _currentIndex == index
+                ? Theme.of(context).colorScheme.secondary
+                : HColors.darkgrey,
       ),
     );
   }
@@ -307,7 +328,11 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
 
 // Cashier Main Layout
 class CashierMainLayout extends BaseMainLayout {
-  const CashierMainLayout({required super.child, super.onRoleChanged, super.key});
+  const CashierMainLayout({
+    required super.child,
+    super.onRoleChanged,
+    super.key,
+  });
 
   @override
   State<CashierMainLayout> createState() => _CashierMainLayoutState();
@@ -369,9 +394,9 @@ class _CashierMainLayoutState extends State<CashierMainLayout> {
               label: 'បញ្ជាទិញ',
             ),
             BottomNavigationBarItem(
-              icon: _buildNavIcon(Icons.receipt_rounded, 1),
-              activeIcon: _buildNavIcon(Icons.receipt, 1, active: true),
-              label: 'វិក្ក័យបត្រ',
+              icon: _buildNavIcon(Icons.shopping_cart, 1),
+              activeIcon: _buildNavIcon(Icons.shopping_cart, 1, active: true),
+              label: 'ការលក់',
             ),
             BottomNavigationBarItem(
               icon: _buildNavIcon(Icons.person, 2),
@@ -390,9 +415,10 @@ class _CashierMainLayoutState extends State<CashierMainLayout> {
       child: Icon(
         icon,
         size: 28.0,
-        color: active && _currentIndex == index
-            ? Theme.of(context).colorScheme.secondary
-            : HColors.darkgrey,
+        color:
+            active && _currentIndex == index
+                ? Theme.of(context).colorScheme.secondary
+                : HColors.darkgrey,
       ),
     );
   }
@@ -474,22 +500,27 @@ class _MainLayoutState extends State<MainLayout> {
 
   bool _isAdminRoute(String path) {
     return [
-      AppRoutes.home,
-      AppRoutes.sale,
-      AppRoutes.product,
-      AppRoutes.profile,
-      AppRoutes.createProduct,
-      AppRoutes.productType,
-      AppRoutes.createProductType,
-    ].contains(path) || path.startsWith(AppRoutes.productDetail) || path.startsWith(AppRoutes.updateProduct) || path.startsWith(AppRoutes.updateProductType);
+          AppRoutes.home,
+          AppRoutes.sale,
+          AppRoutes.product,
+          AppRoutes.profile,
+          AppRoutes.createProduct,
+          AppRoutes.productType,
+          AppRoutes.createProductType,
+        ].contains(path) ||
+        path.startsWith(AppRoutes.productDetail) ||
+        path.startsWith(AppRoutes.updateProduct) ||
+        path.startsWith(AppRoutes.updateProductType);
   }
 
   bool _isCashierRoute(String path) {
     return [
-      AppRoutes.order,
-      AppRoutes.cashierSale,
-      AppRoutes.profile,
-    ].contains(path);
+          AppRoutes.order,
+          AppRoutes.cashierSale,
+          AppRoutes.profile,
+          AppRoutes.viewReceipt,
+        ].contains(path) ||
+        path.startsWith(AppRoutes.viewReceipt);
   }
 
   @override
@@ -506,13 +537,13 @@ class _MainLayoutState extends State<MainLayout> {
 
         return _isAdmin
             ? AdminMainLayout(
-                onRoleChanged: widget.onRoleChanged,
-                child: widget.child,
-              )
+              onRoleChanged: widget.onRoleChanged,
+              child: widget.child,
+            )
             : CashierMainLayout(
-                onRoleChanged: widget.onRoleChanged,
-                child: widget.child,
-              );
+              onRoleChanged: widget.onRoleChanged,
+              child: widget.child,
+            );
       },
     );
   }
@@ -520,7 +551,8 @@ class _MainLayoutState extends State<MainLayout> {
 
 // GoRouter configuration (unchanged from provided code)
 final GoRouter _router = GoRouter(
-  initialLocation: AppRoutes.order, // Default to cashier route; will redirect if admin
+  initialLocation:
+      AppRoutes.order, // Default to cashier route; will redirect if admin
   navigatorKey: GlobalKey<NavigatorState>(),
   routes: [
     StatefulShellRoute.indexedStack(
@@ -585,7 +617,7 @@ final GoRouter _router = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.cashierSale,
-              builder: (context, state) => const CashierSaleScreen(),
+              builder: (context, state) => const CashierSaleScreen2(),
             ),
           ],
         ),
@@ -593,7 +625,9 @@ final GoRouter _router = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.login,
-      builder: (context, state) => AuthMiddleware(child: const AuthLayout(child: LoginScreen())),
+      builder:
+          (context, state) =>
+              AuthMiddleware(child: const AuthLayout(child: LoginScreen())),
     ),
     GoRoute(
       path: AppRoutes.createProduct,
@@ -622,6 +656,20 @@ final GoRouter _router = GoRouter(
       },
     ),
     GoRoute(
+      path: '${AppRoutes.viewReceipt}/:id',
+      builder: (context, state) {
+        final id = state.pathParameters['id'];
+        final transaction = state.extra as Map<String, dynamic>?;
+        if (transaction == null) {
+          // Handle case where transaction data is not provided
+          return const Scaffold(
+            body: Center(child: Text('No transaction data provided')),
+          );
+        }
+        return ViewReceiptScreen(transaction: transaction);
+      },
+    ),
+    GoRoute(
       path: '${AppRoutes.updateProductType}/:id/:image/:name',
       builder: (context, state) {
         final id = state.pathParameters['id'];
@@ -631,14 +679,15 @@ final GoRouter _router = GoRouter(
       },
     ),
   ],
-  errorBuilder: (context, state) => Scaffold(
-    body: Center(
-      child: Text(
-        'Error: ${state.error}',
-        style: const TextStyle(fontSize: 18, color: Colors.red),
+  errorBuilder:
+      (context, state) => Scaffold(
+        body: Center(
+          child: Text(
+            'Error: ${state.error}',
+            style: const TextStyle(fontSize: 18, color: Colors.red),
+          ),
+        ),
       ),
-    ),
-  ),
 );
 
 /// Auth Layout with Professional Design
