@@ -1,0 +1,550 @@
+// =======================>> Flutter Core
+import 'package:flutter/material.dart';
+
+// =======================>> Third-Party Packages
+import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
+
+// =======================>> Shared Components & Helpers
+import 'package:calendar/shared/component/bottom_appbar.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+import 'package:calendar/shared/widget/helper.dart';
+
+class TransactionDetailModal extends StatefulWidget {
+  final Map<String, dynamic> transaction;
+  final bool isFullScreen;
+
+  const TransactionDetailModal({
+    super.key,
+    required this.transaction,
+    this.isFullScreen = false,
+  });
+
+  @override
+  State<TransactionDetailModal> createState() => _TransactionDetailModalState();
+}
+
+class _TransactionDetailModalState extends State<TransactionDetailModal>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize fade animation controller
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeIn));
+    _fadeController.forward();
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime orderedAt =
+        DateTime.parse(widget.transaction['ordered_at']).toLocal();
+    final String formattedDate = DateFormat('dd-MM-yyyy').format(orderedAt);
+    final String formattedTime = DateFormat('hh:mm a').format(orderedAt);
+    final List<dynamic> details = widget.transaction['details'] ?? [];
+
+    if (widget.isFullScreen) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          title: Text(
+            'វិក្ក័យប័ត្រ #${widget.transaction['receipt_number']}',
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.close, color: Colors.black),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          centerTitle: true,
+        ),
+        body: _buildContent(context, formattedDate, formattedTime, details),
+      );
+    }
+
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: GestureDetector(
+        onTap: () => Navigator.of(context).pop(), // Close when tapping outside
+        child: Scaffold(
+          backgroundColor: Colors.black.withOpacity(0.5),
+          body: DraggableScrollableSheet(
+            initialChildSize: 0.6, // Start at 60% of screen height
+            minChildSize: 0.6, // Prevent shrinking below initial size
+            maxChildSize: 0.85, // Limit max height to keep AppBar visible
+            snap: true,
+            snapSizes: const [0.6, 0.85], // Snap to half or 85% height
+            builder: (context, scrollController) {
+              return Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+                ),
+                child: SafeArea(
+                  child: _buildContent(
+                    context,
+                    formattedDate,
+                    formattedTime,
+                    details,
+                    scrollController: scrollController,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    String formattedDate,
+    String formattedTime,
+    List<dynamic> details, {
+    ScrollController? scrollController,
+  }) {
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Drag handle (only for modal)
+            if (!widget.isFullScreen)
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            // Header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'វិក្ក័យប័ត្រ #${widget.transaction['receipt_number']}',
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          widget.transaction['platform'] == 'Mobile'
+                              ? Icons.phone_android_outlined
+                              : Icons.monitor,
+                          color: Colors.black,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.black,
+                      size: 24,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, thickness: 1, color: Color(0xFFE5E7EB)),
+            // Content
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 12),
+                  // Cashier info section
+                  Row(
+                    children: [
+                      ClipOval(
+                        child: Container(
+                          color: Colors.grey.shade300,
+                          width: 40,
+                          height: 40,
+                          child:
+                              widget.transaction['cashier']?['avatar'] != null
+                                  ? Image.network(
+                                    'https://pos-v2-file.uat.camcyber.com/${widget.transaction['cashier']['avatar']}',
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            const Icon(
+                                              Icons.person,
+                                              color: Color(0xFF6B7280),
+                                              size: 24,
+                                            ),
+                                  )
+                                  : const Icon(
+                                    Icons.person,
+                                    color: Color(0xFF6B7280),
+                                    size: 24,
+                                  ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'អ្នកគិតប្រាក់',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: HColors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.transaction['cashier']?['name'] ??
+                                  'Unknown User',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '$formattedDate • $formattedTime',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFE5E7EB),
+                  ),
+                  const SizedBox(height: 12),
+                  // Item list
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: details.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index < details.length) {
+                        final item = details[index];
+                        final product = item['product'] ?? {};
+                        final unitPrice =
+                            (item['unit_price'] as num?)?.toDouble() ?? 0.0;
+                        final qty = (item['qty'] as num?)?.toInt() ?? 1;
+                        final totalItemPrice = unitPrice * qty;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.only(left: 16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Index
+                              SizedBox(
+                                width: 24,
+                                child: Baseline(
+                                  baseline: 30,
+                                  baselineType: TextBaseline.alphabetic,
+                                  child: Text(
+                                    '${index + 1}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: Color(0xFF6B7280),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              // Product details
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        // Product Image
+                                        Container(
+                                          width: 48,
+                                          height: 48,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            color: const Color(0xFFF9FAFB),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            child:
+                                                product['image'] != null
+                                                    ? Image.network(
+                                                      'https://pos-v2-file.uat.camcyber.com/${product['image']}',
+                                                      fit: BoxFit.cover,
+                                                      errorBuilder:
+                                                          (
+                                                            context,
+                                                            error,
+                                                            stackTrace,
+                                                          ) => const Icon(
+                                                            Icons
+                                                                .image_not_supported,
+                                                            color: Color(
+                                                              0xFF9CA3AF,
+                                                            ),
+                                                            size: 24,
+                                                          ),
+                                                    )
+                                                    : const Icon(
+                                                      Icons.image_not_supported,
+                                                      color: Color(0xFF9CA3AF),
+                                                      size: 24,
+                                                    ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        // Product Info
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                      product['name'] ??
+                                                          'Unknown',
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontSize: 16,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        color: Colors.black,
+                                                        height: 1.2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 10,
+                                                          vertical: 4,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(
+                                                        0xFFD1FAE5,
+                                                      ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            20,
+                                                          ),
+                                                    ),
+                                                    child: Text(
+                                                      '${NumberFormat("#,##0").format(unitPrice)} ៛',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        color: Color(
+                                                          0xFF10B981,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                '${product['code'] ?? ''} | ${product['type']?['name'] ?? 'Category'}',
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  color: HColors.grey,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        // Qty and Total Price
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              '× $qty',
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                color: Color(0xFF6B7280),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              '${NumberFormat("#,#0").format(totalItemPrice)} ៛',
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                color: Color(0xFF10B981),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                    // Divider
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 60),
+                                      child: Divider(
+                                        height: 16,
+                                        thickness: 1,
+                                        color: const Color(0xFFE5E7EB),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      } else {
+                        // Total section
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            const Text(
+                              'សរុប ៖ ',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w400,
+                                color: HColors.grey,
+                              ),
+                            ),
+                            TextButton.icon(
+                              icon: const Icon(
+                                Icons.arrow_upward,
+                                color: Colors.blue,
+                                size: 20,
+                              ),
+                              label: Text(
+                                '${NumberFormat("#,##0").format(widget.transaction['total_price'] ?? 0)} ៛',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF10B981),
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(context);
+                                context.push(
+                                  '/view-receipt/${widget.transaction['id']}',
+                                  extra: widget.transaction,
+                                );
+                              },
+                            ),
+                          ],
+                        );
+                      }
+                    },
+                  ),
+                  // View More Button
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: 16,
+                      right: 12,
+                      bottom: 8,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          context.push(
+                            '/view-receipt/${widget.transaction['id']}',
+                            extra: widget.transaction,
+                          );
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Text(
+                              'View More',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: HColors.blue,
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.keyboard_arrow_up_rounded,
+                              size: 20,
+                              color: HColors.blue,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class FullScreenTransactionDetail extends StatelessWidget {
+  final Map<String, dynamic> transaction;
+
+  const FullScreenTransactionDetail({super.key, required this.transaction});
+
+  @override
+  Widget build(BuildContext context) {
+    return TransactionDetailModal(transaction: transaction, isFullScreen: true);
+  }
+}

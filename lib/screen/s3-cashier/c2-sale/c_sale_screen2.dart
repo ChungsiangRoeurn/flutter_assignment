@@ -1,4 +1,5 @@
 // =======================>> Flutter Core
+import 'package:calendar/screen/s3-cashier/c2-sale/detail_sale_modal.dart';
 import 'package:flutter/material.dart';
 
 // =======================>> Third-Party Packages
@@ -13,7 +14,6 @@ import 'package:calendar/providers/local/sale_provider.dart';
 import 'package:calendar/shared/component/bottom_appbar.dart';
 import 'package:calendar/shared/entity/helper/colors.dart';
 
-
 class CashierSaleScreen2 extends StatefulWidget {
   const CashierSaleScreen2({super.key});
 
@@ -27,6 +27,26 @@ class _CashierSaleScreen2State extends State<CashierSaleScreen2> {
 
   Future<void> _refreshData(SaleProvider provider) async {
     await provider.getDataCashier(); // Refresh data from API
+  }
+
+  // Function to show modal bottom sheet with fade-in animation
+  void _showTransactionDetails(
+    BuildContext context,
+    Map<String, dynamic> transaction,
+  ) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible:
+          false, // Prevent dismissal except via explicit actions
+      barrierColor: Colors.transparent, // Handled by Scaffold background
+      transitionDuration: const Duration(milliseconds: 300),
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(opacity: animation, child: child);
+      },
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return TransactionDetailModal(transaction: transaction);
+      },
+    );
   }
 
   @override
@@ -244,11 +264,8 @@ class _CashierSaleScreen2State extends State<CashierSaleScreen2> {
       ),
       child: GestureDetector(
         onTap: () {
-          // Navigate to receipt detail screen using go_router
-          context.push(
-            '/view-receipt/${fullTransaction['id']}',
-            extra: fullTransaction,
-          );
+          // Show modal bottom sheet with fade-in animation
+          _showTransactionDetails(context, fullTransaction);
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
