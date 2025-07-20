@@ -1,10 +1,18 @@
-import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:calendar/providers/local/sale_provider.dart';
-import 'package:calendar/shared/component/bottom_appbar.dart';
-import 'package:calendar/shared/skeleton/sale_skeleton.dart';
+// =======================>> Flutter Core
 import 'package:flutter/material.dart';
+
+// =======================>> Third-Party Packages
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+
+// =======================>> Providers
+import 'package:calendar/providers/local/sale_provider.dart';
+
+// =======================>> Shared Components & Helpers
+import 'package:calendar/shared/component/bottom_appbar.dart';
+import 'package:calendar/shared/entity/helper/colors.dart';
+import 'package:calendar/shared/skeleton/sale_skeleton.dart';
+
 
 class CashierSaleScreen extends StatefulWidget {
   const CashierSaleScreen({super.key});
