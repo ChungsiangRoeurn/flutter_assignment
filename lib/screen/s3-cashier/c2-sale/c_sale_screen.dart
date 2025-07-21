@@ -1,4 +1,5 @@
 // =======================>> Flutter Core
+import 'package:calendar/screen/s3-cashier/c2-sale/detail_sale_screen.dart';
 import 'package:flutter/material.dart';
 
 // =======================>> Third-Party Packages
@@ -11,8 +12,6 @@ import 'package:calendar/providers/local/sale_provider.dart';
 // =======================>> Shared Components & Helpers
 import 'package:calendar/shared/component/bottom_appbar.dart';
 import 'package:calendar/shared/entity/helper/colors.dart';
-import 'package:calendar/shared/skeleton/sale_skeleton.dart';
-
 
 class CashierSaleScreen extends StatefulWidget {
   const CashierSaleScreen({super.key});
@@ -24,8 +23,29 @@ class CashierSaleScreen extends StatefulWidget {
 class _CashierSaleScreenState extends State<CashierSaleScreen> {
   final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey =
       GlobalKey<RefreshIndicatorState>();
+
   Future<void> _refreshData(SaleProvider provider) async {
-    return await provider.getHome();
+    await provider.getDataCashier(); // Refresh data from API
+  }
+
+  // Function to show modal bottom sheet with fade-in animation
+  void _showTransactionDetails(
+    BuildContext context,
+    Map<String, dynamic> transaction,
+  ) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible:
+          false, // Prevent dismissal except via explicit actions
+      barrierColor: Colors.transparent, // Handled by Scaffold background
+      transitionDuration: const Duration(milliseconds: 300),
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(opacity: animation, child: child);
+      },
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return TransactionDetailModal(transaction: transaction);
+      },
+    );
   }
 
   @override
@@ -35,18 +55,18 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
-            title: Text(
+            title: const Text(
               'ការលក់',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
             ),
             actions: [
               Padding(
-                padding: EdgeInsets.all(8),
+                padding: const EdgeInsets.all(8),
                 child: Icon(Icons.more_horiz, color: HColors.darkgrey),
               ),
             ],
             centerTitle: true,
-            bottom: CustomHeader(),
+            bottom: const CustomHeader(),
           ),
           body: SafeArea(
             child: RefreshIndicator(
@@ -56,87 +76,117 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
               onRefresh: () => _refreshData(provider),
               child:
                   provider.isLoading
-                      ? SaleSkeleton()
+                      ? const Center(
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              height: 60,
+                              width: 60,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.0,
+                              ),
+                            ),
+                            Text(
+                              'សូមរងចាំ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
                       : provider.error != null
-                      ? Center(child: Text('Something went wrong'))
+                      ? const Center(child: Text('Something went wrong'))
                       : SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        child: SafeArea(
-                          child: Column(
-                            children: [
-                              // Header with balance
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(20),
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border(
-                                    bottom: BorderSide(
-                                      color: Color(0xFFE5E5E5),
-                                      width: 1,
-                                    ),
+                        child: Column(
+                          children: [
+                            // Total Sales Section
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(20),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                border: Border(
+                                  bottom: BorderSide(
+                                    color: Color(0xFFE5E5E5),
+                                    width: 1,
                                   ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'ការលក់សរុប',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: HColors.darkgrey,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    NumberFormat(
+                                      "#,##0 ៛",
+                                    ).format(provider.totalSales),
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Transaction List
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: provider.groupedTransactions.length,
+                              itemBuilder: (context, index) {
+                                final group =
+                                    provider.groupedTransactions[index];
+                                return Column(
                                   children: [
-                                    Text(
-                                      'ការលក់សរុប',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Color(0xFF666666),
-                                      ),
-                                    ),
-                                    SizedBox(height: 8),
-                                    Text(
-                                      NumberFormat(
-                                        "#,##0 ៛",
-                                      ).format(provider.totalSales),
-                                      style: TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
+                                    _buildDateHeader(group['date']),
+                                    ...group['transactions']
+                                        .asMap()
+                                        .entries
+                                        .map((entry) {
+                                          final transaction = entry.value;
+                                          final DateTime orderedAt =
+                                              DateTime.parse(
+                                                transaction['ordered_at'],
+                                              ).toLocal();
+                                          final String formattedDate =
+                                              DateFormat(
+                                                'dd-MM-yyyy',
+                                              ).format(orderedAt);
+                                          final String formattedTime =
+                                              DateFormat(
+                                                'hh:mm a',
+                                              ).format(orderedAt);
+                                          return _buildTransactionItem(
+                                            '#${transaction['receipt_number']}',
+                                            formattedDate,
+                                            formattedTime,
+                                            NumberFormat("#,##0 ៛").format(
+                                              transaction['total_price'],
+                                            ),
+                                            transaction['platform'],
+                                            transaction['id'],
+                                            transaction,
+                                            provider,
+                                          );
+                                        })
+                                        .toList(),
                                   ],
-                                ),
-                              ),
-
-                              // Transaction list
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: NeverScrollableScrollPhysics(),
-                                itemCount: provider.groupedTransactions.length,
-                                itemBuilder: (context, index) {
-                                  final group =
-                                      provider.groupedTransactions[index];
-                                  return Column(
-                                    children: [
-                                      _buildDateSection(group['date']),
-                                      ...group['transactions'].asMap().entries.map((
-                                        entry,
-                                      ) {
-                                        final transaction = entry.value;
-                                        final String avatarUrl =
-                                            transaction['cashier']['avatar'] !=
-                                                    null
-                                                ? 'https://pos-v2-file.uat.camcyber.com/${transaction['cashier']['avatar']}'
-                                                : '';
-                                        return _buildTransactionItem(
-                                          transaction['receipt_number'],
-                                          NumberFormat(
-                                            "#,##0 ៛",
-                                          ).format(transaction['total_price']),
-                                          avatarUrl,
-                                          transaction['id'], // Pass the transaction ID
-                                          provider, // Pass the provider
-                                        );
-                                      }).toList(),
-                                    ],
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
             ),
@@ -146,7 +196,7 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
     );
   }
 
-  Widget _buildDateSection(String date) {
+  Widget _buildDateHeader(String date) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -164,16 +214,18 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
 
   Widget _buildTransactionItem(
     String transactionId,
+    String date,
+    String time,
     String amount,
-    String avatarUrl,
+    String platform,
     int id,
+    Map<String, dynamic> fullTransaction,
     SaleProvider provider,
   ) {
     return Dismissible(
-      key: Key(id.toString()), // Unique key for each transaction
-      direction: DismissDirection.endToStart, // Swipe left to delete
+      key: Key(id.toString()),
+      direction: DismissDirection.endToStart,
       confirmDismiss: (direction) async {
-        // Show confirmation dialog
         return await showDialog<bool>(
               context: context,
               builder:
@@ -183,7 +235,7 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(false),
-                        child: const Text('បិត'),
+                        child: const Text('បិទ'),
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(true),
@@ -198,21 +250,10 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
             false;
       },
       onDismissed: (direction) async {
-        // Call deleteSale when confirmed
-        await provider.deleteSale(id);
-        if (provider.error != null) {
-          // Show error if deletion fails
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(provider.error!)));
-          // Optionally restore the item if deletion fails
-          provider.getDataCashier(); // Refresh data to restore state
-        } else {
-          // Show success message
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sale deleted successfully')),
-          );
-        }
+        await provider.deleteSale(id); // Call provider to delete sale
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('បានលុប $transactionId')));
       },
       background: Container(
         color: Colors.red,
@@ -220,109 +261,82 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
         padding: const EdgeInsets.only(right: 20),
         child: const Icon(Icons.delete, color: Colors.white),
       ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(
-            bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1),
+      child: GestureDetector(
+        onTap: () {
+          // Show modal bottom sheet with fade-in animation
+          _showTransactionDetails(context, fullTransaction);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1),
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            // Transaction icon
-            SizedBox(
-              width: 40,
-              height: 40,
-              child: const Icon(
-                Icons.receipt_long,
-                color: HColors.darkgrey,
-                size: 20,
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.receipt_long,
+                  color: HColors.grey,
+                  size: 20,
+                ),
               ),
-            ),
-            // Transaction ID
-            Text(
-              transactionId,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                color: HColors.darkgrey,
+              const SizedBox(width: 5),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      transactionId,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF1F2937),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$date • $time',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const Spacer(),
-            // Amount
-            Text(
-              amount,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: HColors.green,
+              Text(
+                amount,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: HColors.greenData,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            // User avatar
-            Container(
-              width: 24,
-              height: 24,
-              decoration: const BoxDecoration(shape: BoxShape.circle),
-              child: ClipOval(
-                child:
-                    avatarUrl.isNotEmpty
-                        ? Image.network(
-                          avatarUrl,
-                          width: 24,
-                          height: 24,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              width: 24,
-                              height: 24,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xFFFF9800),
-                              ),
-                              child: const Icon(
-                                Icons.person,
-                                size: 14,
-                                color: Colors.white,
-                              ),
-                            );
-                          },
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Container(
-                              width: 24,
-                              height: 24,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xFFE5E5E5),
-                              ),
-                              child: const SizedBox(
-                                width: 12,
-                                height: 12,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            );
-                          },
-                        )
-                        : Container(
-                          width: 24,
-                          height: 24,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFFFF9800),
-                          ),
-                          child: const Icon(
-                            Icons.person,
-                            size: 14,
-                            color: Colors.white,
-                          ),
-                        ),
+              const SizedBox(width: 5),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  platform == 'Mobile'
+                      ? Icons.phone_android_outlined
+                      : Icons.monitor,
+                  color: HColors.grey,
+                  size: 20,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
