@@ -1,4 +1,5 @@
 // =======================>> Flutter Core
+import 'package:calendar/screen/s3-cashier/c2-sale/c_sale_screen.dart';
 import 'package:flutter/material.dart';
 
 // =======================>> Third-Party Packages
@@ -50,8 +51,6 @@ import 'package:calendar/screen/s2-admin/a3-sale/sale_screen.dart';
 
 // =======================>> Screens - Cashier
 import 'package:calendar/screen/s3-cashier/c1-order/order_screen.dart';
-import 'package:calendar/screen/s3-cashier/c2-sale/c_sale_screen2.dart';
-import 'package:calendar/screen/s3-cashier/c2-sale/detail_sale.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -515,12 +514,10 @@ class _MainLayoutState extends State<MainLayout> {
 
   bool _isCashierRoute(String path) {
     return [
-          AppRoutes.order,
-          AppRoutes.cashierSale,
-          AppRoutes.profile,
-          AppRoutes.viewReceipt,
-        ].contains(path) ||
-        path.startsWith(AppRoutes.viewReceipt);
+      AppRoutes.order,
+      AppRoutes.cashierSale,
+      AppRoutes.profile,
+    ].contains(path);
   }
 
   @override
@@ -617,7 +614,7 @@ final GoRouter _router = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.cashierSale,
-              builder: (context, state) => const CashierSaleScreen2(),
+              builder: (context, state) => const CashierSaleScreen(),
             ),
           ],
         ),
@@ -655,20 +652,7 @@ final GoRouter _router = GoRouter(
         return UpdateProductScreen(id: id!);
       },
     ),
-    GoRoute(
-      path: '${AppRoutes.viewReceipt}/:id',
-      builder: (context, state) {
-        final id = state.pathParameters['id'];
-        final transaction = state.extra as Map<String, dynamic>?;
-        if (transaction == null) {
-          // Handle case where transaction data is not provided
-          return const Scaffold(
-            body: Center(child: Text('No transaction data provided')),
-          );
-        }
-        return ViewReceiptScreen(transaction: transaction);
-      },
-    ),
+
     GoRoute(
       path: '${AppRoutes.updateProductType}/:id/:image/:name',
       builder: (context, state) {
