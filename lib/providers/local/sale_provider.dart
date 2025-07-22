@@ -1,5 +1,4 @@
 // =======================>> Flutter Core
-import 'package:calendar/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
 // =======================>> Third-party Packages
@@ -7,7 +6,6 @@ import 'package:intl/intl.dart';
 
 // =======================>> Local Services
 import 'package:calendar/services/sale_service.dart';
-
 
 class SaleProvider extends ChangeNotifier {
   bool _isLoading = false;
@@ -59,7 +57,7 @@ class SaleProvider extends ChangeNotifier {
     }
   }
 
-    Future<void> getDataCashier({
+  Future<void> getDataCashier({
     String? from,
     String? to,
     String? cashier,
@@ -89,7 +87,6 @@ class SaleProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   void _processSaleData() {
     if (_saleData == null || _saleData!['data'] == null) return;
