@@ -281,7 +281,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                       _selectedTabIndex == index;
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 8.0,
+                                      horizontal: 4.0,
                                     ),
                                     child: ChoiceChip(
                                       label: Text(
@@ -335,10 +335,8 @@ class _OrderScreenState extends State<OrderScreen> {
                                 gridDelegate:
                                     const SliverGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: 2,
-                                      childAspectRatio:
-                                          0.8, // Adjust this ratio to match your design
-                                      crossAxisSpacing: 0.5,
-                                      mainAxisSpacing: 0.5,
+                                      childAspectRatio: 0.95,
+                                      mainAxisSpacing: 0.6,
                                     ),
                                 itemCount:
                                     _filteredProducts(
@@ -1026,6 +1024,9 @@ class ProductItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
+        constraints: BoxConstraints(
+          minHeight: 0, // Remove minimum height constraints
+        ),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -1038,14 +1039,18 @@ class ProductItem extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product image and quantity controls
-            Stack(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
+                // Product Image
                 Container(
-                  height: 150, // Set height for the image container
+                  height:
+                      constraints.maxWidth *
+                      0.7, // Dynamic height based on width
+                  width: double.infinity,
                   decoration: BoxDecoration(
                     borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(8),
@@ -1064,123 +1069,118 @@ class ProductItem extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: 8,
-                  right: 8,
-                  child: Consumer<OrderProvider>(
-                    builder: (context, provider, child) {
-                      final quantity = provider.getProductQuantity(
-                        product['id'],
-                      );
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 2,
-                          vertical: 2,
+
+                // Detail Section
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Name and Price
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              price,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.green,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.85),
-                          borderRadius: BorderRadius.circular(100),
-                          border: Border.all(
-                            color: HColors.darkgrey.withOpacity(0.2),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(1.0),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (quantity > 0) ...[
-                                _AnimatedIconButton(
-                                  onPressed: () {
-                                    provider.removeFromCart(product['id']);
-                                  },
-                                  icon: Icon(
-                                    quantity == 1
-                                        ? CupertinoIcons.delete
-                                        : CupertinoIcons.minus,
-                                    color: Colors.red,
-                                    size: 18,
+                      ),
+
+                      const SizedBox(width: 4),
+
+                      // Quantity Control
+                      Consumer<OrderProvider>(
+                        builder: (context, provider, child) {
+                          final quantity = provider.getProductQuantity(
+                            product['id'],
+                          );
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(50),
+                              border: Border.all(
+                                color: HColors.darkgrey.withOpacity(0.2),
+                              ),
+                            ),
+                            constraints: BoxConstraints(
+                              maxHeight: 36, // Limit maximum height
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (quantity > 0) ...[
+                                  _AnimatedIconButton(
+                                    onPressed: () {
+                                      provider.removeFromCart(product['id']);
+                                    },
+                                    icon: Icon(
+                                      quantity == 1
+                                          ? CupertinoIcons.delete
+                                          : CupertinoIcons.minus,
+                                      color: Colors.red,
+                                      size: 18,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                Container(
-                                  constraints: const BoxConstraints(
-                                    minWidth: 20,
-                                  ),
-                                  child: Text(
+                                  const SizedBox(width: 4),
+                                  Text(
                                     quantity.toString(),
-                                    textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w500,
+                                      fontWeight: FontWeight.bold,
                                       color: Colors.black87,
                                     ),
                                   ),
+                                  const SizedBox(width: 4),
+                                ],
+                                _AnimatedIconButton(
+                                  onPressed: () {
+                                    provider.addToCart(product);
+                                  },
+                                  icon: Icon(
+                                    Icons.add,
+                                    color: HColors.darkgrey,
+                                    size: 20,
+                                  ),
                                 ),
-                                const SizedBox(width: 4),
                               ],
-                              _AnimatedIconButton(
-                                onPressed: () {
-                                  provider.addToCart(product);
-                                },
-                                icon: Icon(
-                                  Icons.add,
-                                  color: HColors.darkgrey,
-                                  size: 24,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-            // Product details
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Product name
-                  Container(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width - 36,
-                    ),
-                    child: Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black87,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  // Price
-                  Container(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width - 36,
-                    ),
-                    child: Text(
-                      price,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.green,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

@@ -1,6 +1,7 @@
 // =======================>> Flutter Core
 import 'package:calendar/screen/s3-cashier/c2-sale/detail_sale_screen.dart';
 import 'package:calendar/shared/component/show_bottom_sheet.dart';
+import 'package:calendar/shared/skeleton/c_sale_skeleton.dart';
 import 'package:flutter/material.dart';
 
 // =======================>> Third-Party Packages
@@ -333,99 +334,61 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                 ),
               ),
             ),
-            body: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                FocusScope.of(context).unfocus();
-              },
-              child: SafeArea(
-                child: RefreshIndicator(
-                  key: _refreshIndicatorKey,
-                  color: Colors.blue[800],
-                  backgroundColor: Colors.white,
-                  onRefresh: () => _refreshData(provider),
-                  child:
-                      provider.isLoading
-                          ? const Center(
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                SizedBox(
-                                  height: 60,
-                                  width: 60,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.0,
-                                  ),
+           body: GestureDetector(
+  behavior: HitTestBehavior.opaque,
+  onTap: () {
+    FocusScope.of(context).unfocus();
+  },
+  child: SafeArea(
+    child: RefreshIndicator(
+      key: _refreshIndicatorKey,
+      color: Colors.blue[800],
+      backgroundColor: Colors.white,
+      onRefresh: () => _refreshData(provider),
+      child: provider.isLoading
+          ? const CSaleSkeleton()
+          : provider.error != null
+              ? const Center(child: Text('Something went wrong'))
+              : ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: provider.groupedTransactions.length,
+                  itemBuilder: (context, index) {
+                    final group = provider.groupedTransactions[index];
+                    return Column(
+                      children: [
+                        _buildDateHeader(group['date']),
+                        ...group['transactions']
+                            .asMap()
+                            .entries
+                            .map((entry) {
+                              final transaction = entry.value;
+                              final DateTime orderedAt =
+                                  DateTime.parse(transaction['ordered_at']).toLocal();
+                              final String formattedDate =
+                                  DateFormat('dd-MM-yyyy').format(orderedAt);
+                              final String formattedTime =
+                                  DateFormat('hh:mm a').format(orderedAt);
+                              return _buildTransactionItem(
+                                '#${transaction['receipt_number']}',
+                                formattedDate,
+                                formattedTime,
+                                NumberFormat("#,##0 ៛").format(
+                                  transaction['total_price'],
                                 ),
-                                Text(
-                                  'សូមរងចាំ',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                          : provider.error != null
-                          ? const Center(child: Text('Something went wrong'))
-                          : SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: Column(
-                              children: [
-                                ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount:
-                                      provider.groupedTransactions.length,
-                                  itemBuilder: (context, index) {
-                                    final group =
-                                        provider.groupedTransactions[index];
-                                    return Column(
-                                      children: [
-                                        _buildDateHeader(group['date']),
-                                        ...group['transactions']
-                                            .asMap()
-                                            .entries
-                                            .map((entry) {
-                                              final transaction = entry.value;
-                                              final DateTime orderedAt =
-                                                  DateTime.parse(
-                                                    transaction['ordered_at'],
-                                                  ).toLocal();
-                                              final String formattedDate =
-                                                  DateFormat(
-                                                    'dd-MM-yyyy',
-                                                  ).format(orderedAt);
-                                              final String formattedTime =
-                                                  DateFormat(
-                                                    'hh:mm a',
-                                                  ).format(orderedAt);
-                                              return _buildTransactionItem(
-                                                '#${transaction['receipt_number']}',
-                                                formattedDate,
-                                                formattedTime,
-                                                NumberFormat("#,##0 ៛").format(
-                                                  transaction['total_price'],
-                                                ),
-                                                transaction['platform'],
-                                                transaction['id'],
-                                                transaction,
-                                                provider,
-                                              );
-                                            })
-                                            .toList(),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
+                                transaction['platform'],
+                                transaction['id'],
+                                transaction,
+                                provider,
+                              );
+                            })
+                            .toList(),
+                      ],
+                    );
+                  },
                 ),
-              ),
-            ),
+    ),
+  ),
+),
           ),
         );
       },
