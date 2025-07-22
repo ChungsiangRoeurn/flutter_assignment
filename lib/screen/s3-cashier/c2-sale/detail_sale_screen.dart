@@ -91,36 +91,46 @@ class _TransactionDetailModalState extends State<TransactionDetailModal>
 
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: GestureDetector(
-        onTap: () => Navigator.of(context).pop(),
-        child: Scaffold(
-          backgroundColor: Colors.black.withOpacity(0.4),
-          body: DraggableScrollableSheet(
-            controller: _sheetController,
-            initialChildSize: 0.4,
-            minChildSize: 0.4,
-            maxChildSize: 0.90,
-            snap: true,
-            snapSizes: const [0.4, 0.90],
-            builder: (context, scrollController) {
-              return Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: _buildContent(
-                    context,
-                    formattedDate,
-                    formattedTime,
-                    details,
-                    scrollController: scrollController,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Stack(
+          children: [
+            // Background Tap Area (dismiss sheet)
+            GestureDetector(
+              onTap: () => Navigator.of(context).pop(),
+              child: Container(color: Colors.black.withOpacity(0.4)),
+            ),
+
+            // Bottom Sheet
+            DraggableScrollableSheet(
+              controller: _sheetController,
+              initialChildSize: 0.4,
+              minChildSize: 0.4,
+              maxChildSize: 0.8,
+              snap: true,
+              snapSizes: const [0.4, 0.8],
+              builder: (context, scrollController) {
+                return Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(8),
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
+                  child: SafeArea(
+                    top: false,
+                    child: _buildContent(
+                      context,
+                      formattedDate,
+                      formattedTime,
+                      details,
+                      scrollController: scrollController,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -426,7 +436,7 @@ class _TransactionDetailModalState extends State<TransactionDetailModal>
                                                   ),
                                                   const SizedBox(height: 4),
                                                   Text(
-                                                    '${NumberFormat("#,#0").format(totalItemPrice)} ៛',
+                                                    '${NumberFormat("#,##0").format(totalItemPrice)} ៛',
                                                     style: const TextStyle(
                                                       fontSize: 16,
                                                       fontWeight:
