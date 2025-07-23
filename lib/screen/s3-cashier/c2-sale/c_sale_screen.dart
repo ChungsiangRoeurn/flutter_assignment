@@ -24,6 +24,7 @@ class CashierSaleScreen extends StatefulWidget {
 class _CashierSaleScreenState extends State<CashierSaleScreen> {
   final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey =
       GlobalKey<RefreshIndicatorState>();
+  bool _isFilterRowVisible = false; // State to toggle filter row visibility
 
   Future<void> _refreshData(SaleProvider provider) async {
     await provider.getDataCashier(); // Refresh data from API
@@ -36,9 +37,8 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
   ) {
     showGeneralDialog(
       context: context,
-      barrierDismissible:
-          false, // Prevent dismissal except via explicit actions
-      barrierColor: Colors.transparent, // Handled by Scaffold background
+      barrierDismissible: false,
+      barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 300),
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         return FadeTransition(opacity: animation, child: child);
@@ -67,7 +67,7 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
               label,
               style: const TextStyle(fontSize: 14, color: Colors.black),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             const Icon(
               Icons.arrow_drop_down,
               size: 18,
@@ -87,308 +87,290 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
           bottom: true,
           child: Scaffold(
             backgroundColor: Colors.white,
-            appBar: AppBar(
-              titleSpacing: 0,
-              automaticallyImplyLeading: false,
-              title: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: HColors.grey.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(30),
+
+            body: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                FocusScope.of(context).unfocus();
+                if (_isFilterRowVisible) {
+                  setState(() {
+                    _isFilterRowVisible =
+                        false;
+                  });
+                }
+              },
+              child: Column(
+                children: [
+                  // Fixed Search and Filter Section
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: HColors.grey.withOpacity(0.2),
                         ),
-                        height: 50,
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.search_outlined,
-                              color: HColors.grey,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextField(
-                                decoration: const InputDecoration(
-                                  hintText: 'ស្វែងរក',
-                                  hintStyle: TextStyle(
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        // Search Bar
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: HColors.grey.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          height: 50,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.search_outlined,
+                                color: HColors.grey,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: TextField(
+                                  decoration: const InputDecoration(
+                                    hintText: 'ស្វែងរក',
+                                    hintStyle: TextStyle(
+                                      fontWeight: FontWeight.w400,
+                                      color: HColors.darkgrey,
+                                      fontSize: 16,
+                                    ),
+                                    border: InputBorder.none,
+                                    isCollapsed: true,
+                                  ),
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.w400,
                                     color: HColors.darkgrey,
                                     fontSize: 16,
                                   ),
-                                  border: InputBorder.none,
-                                  isCollapsed: true,
-                                ),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w400,
-                                  color: HColors.darkgrey,
-                                  fontSize: 16,
                                 ),
                               ),
-                            ),
-                          ],
+                              GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    _isFilterRowVisible = !_isFilterRowVisible;
+                                  });
+                                },
+                                child: Icon(
+                                  _isFilterRowVisible
+                                      ? Icons.filter_list_off
+                                      : Icons.filter_list_sharp,
+                                  color: HColors.grey,
+                                  size: 24,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    GestureDetector(
-                      onTap: () {
-                        showCustomBottomSheet(
-                          useRootNavigator: true,
-
-                          context: context,
-                          builder: (context) {
-                            return Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(16),
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  ListTile(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
+                        // Filter Row
+                        Visibility(
+                          visible: _isFilterRowVisible,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Row(
+                              children: [
+                                // Sort Icon Button
+                                GestureDetector(
+                                  onTap: () {
+                                    showCustomBottomSheet(
+                                      context: context,
+                                      builder:
+                                          (context) => SortOptionsSheet(
+                                            headerTitle: 'តម្រៀបដោយ',
+                                            options: [
+                                              SortOption(
+                                                label: 'កាលបរិច្ឆេទ',
+                                                icon:
+                                                    Icons
+                                                        .calendar_today_outlined,
+                                                value: 1,
+                                              ),
+                                              SortOption(
+                                                label: 'តម្លៃលក់(រៀល)',
+                                                icon: Icons.money_outlined,
+                                                value: 2,
+                                              ),
+                                            ],
+                                            initialSelectedValue: 1,
+                                            onOptionSelected: (value) {
+                                              setState(() {
+                                                // Update sort state if needed
+                                              });
+                                            },
+                                          ),
+                                      useRootNavigator: true,
+                                    );
+                                  },
+                                  child: Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: HColors.grey.withOpacity(0.4),
+                                        width: 1.5,
+                                      ),
                                     ),
-                                    leading: const Icon(
-                                      Icons.delete_outline,
+                                    child: const Icon(
+                                      Icons.swap_vert,
                                       color: HColors.grey,
                                     ),
-                                    title: const Text('សម្អាតការច្រោះ'),
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text(
-                                            'សម្អាតការច្រោះជោគជ័យ!',
-                                          ),
-                                        ),
-                                      );
-                                    },
                                   ),
-                                ],
-                              ),
-                            );
-                          },
-                        );
-                      },
-                      child: const CircleAvatar(
-                        radius: 18,
-                        backgroundColor: Colors.white,
-                        child: Icon(Icons.more_vert, color: HColors.grey),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(70),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-                      child: Row(
-                        children: [
-                          // Sort Icon Button
-                          GestureDetector(
-                            onTap: () {
-                              showCustomBottomSheet(
-                                context: context,
-                                builder:
-                                    (context) => SortOptionsSheet(
-                                      headerTitle: 'តាំរៀបដោយ',
-                                      options: [
-                                        SortOption(
-                                          label: 'កាលបរិច្ឆេទ',
-                                          icon: Icons.calendar_today_outlined,
-                                          value: 1,
-                                        ),
-                                        SortOption(
-                                          label: 'តម្លៃលក់(រៀល)',
-                                          icon: Icons.money_outlined,
-                                          value: 2,
-                                        ),
-                                      ],
-                                      initialSelectedValue: 1,
-                                      onOptionSelected: (value) {
-                                        setState(() {
-                                          // Update state if needed in parent
-                                        });
-                                      },
-                                    ),
-                                useRootNavigator: true,
-                              );
-                            },
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: HColors.grey.withOpacity(0.4),
-                                  width: 1.5,
                                 ),
-                              ),
-                              child: const Icon(
-                                Icons.swap_vert,
-                                color: HColors.grey,
-                              ),
+                                const SizedBox(width: 8),
+                                _buildFilterButton('ឧបករណ៍', () {
+                                  showCustomBottomSheet(
+                                    context: context,
+                                    builder:
+                                        (context) => SortOptionsSheet(
+                                          headerTitle: 'ឧបករណ៍',
+                                          options: [
+                                            SortOption(
+                                              label: 'តាមរយៈកុំព្យូទ័រ',
+                                              icon: Icons.computer,
+                                              value: 1,
+                                            ),
+                                            SortOption(
+                                              label: 'តាមរយៈទូរស័ព្ទ',
+                                              icon: Icons.phone_android,
+                                              value: 2,
+                                            ),
+                                          ],
+                                          initialSelectedValue: 1,
+                                          onOptionSelected: (value) {
+                                            setState(() {
+                                              // Update device filter state if needed
+                                            });
+                                          },
+                                        ),
+                                    useRootNavigator: true,
+                                  );
+                                }),
+                                const SizedBox(width: 8),
+                                _buildFilterButton('កាលបរិច្ឆេទ', () {
+                                  showCustomBottomSheet(
+                                    context: context,
+                                    builder:
+                                        (context) => SortOptionsSheet(
+                                          headerTitle: 'កាលបរិច្ឆេទ',
+                                          options: [
+                                            SortOption(
+                                              label: 'ទាំងអស់',
+                                              icon: Icons.event,
+                                              value: 1,
+                                            ),
+                                            SortOption(
+                                              label: 'ថ្ងៃនេះ',
+                                              icon: Icons.today,
+                                              value: 2,
+                                            ),
+                                            SortOption(
+                                              label: 'សប្តាហ៍នេះ',
+                                              icon: Icons.today,
+                                              value: 3,
+                                            ),
+                                            SortOption(
+                                              label: 'ខែនេះ',
+                                              icon: Icons.today,
+                                              value: 4,
+                                            ),
+                                            SortOption(
+                                              label: '3 ខែមុន',
+                                              icon: Icons.today,
+                                              value: 5,
+                                            ),
+                                            SortOption(
+                                              label: '6 ខែមុន',
+                                              icon: Icons.today,
+                                              value: 6,
+                                            ),
+                                          ],
+                                          initialSelectedValue: 1,
+                                          onOptionSelected: (value) {
+                                            setState(() {
+                                              // Update date filter state if needed
+                                            });
+                                          },
+                                        ),
+                                    useRootNavigator: true,
+                                  );
+                                }),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-
-                          // Filter buttons
-                          _buildFilterButton('ឧបករណ៍', () {
-                            showCustomBottomSheet(
-                              context: context,
-                              builder:
-                                  (context) => SortOptionsSheet(
-                                    headerTitle: 'ឧបករណ៍',
-                                    options: [
-                                      SortOption(
-                                        label: 'តាមរយៈកុំព្យូទ័រ',
-                                        icon: Icons.computer,
-                                        value: 1,
-                                      ),
-                                      SortOption(
-                                        label: 'តាមរយៈទូរស័ព្ទ',
-                                        icon: Icons.phone_android,
-                                        value: 2,
-                                      ),
-                                    ],
-                                    initialSelectedValue: 1,
-                                    onOptionSelected: (value) {
-                                      setState(() {
-                                        // Update state if needed in parent
-                                      });
-                                    },
-                                  ),
-                              useRootNavigator: true,
-                            );
-                          }),
-                          const SizedBox(width: 8),
-                          // Filter Button for Dates
-                          _buildFilterButton('កាលបរិច្ឆេទ', () {
-                            showCustomBottomSheet(
-                              context: context,
-                              builder:
-                                  (context) => SortOptionsSheet(
-                                    headerTitle: 'កាលបរិច្ឆេទ',
-                                    options: [
-                                      SortOption(
-                                        label: 'ទាំងអស់',
-                                        icon: Icons.event,
-                                        value: 1,
-                                      ),
-                                      SortOption(
-                                        label: 'ថ្ងៃនេះ',
-                                        icon: Icons.today,
-                                        value: 2,
-                                      ),
-                                      SortOption(
-                                        label: 'សប្តាហ៍នេះ',
-                                        icon: Icons.today,
-                                        value: 3,
-                                      ),
-                                      SortOption(
-                                        label: 'ខែនេះ',
-                                        icon: Icons.today,
-                                        value: 4,
-                                      ),
-                                      SortOption(
-                                        label: '3 ខែមុន',
-                                        icon: Icons.today,
-                                        value: 5,
-                                      ),
-                                      SortOption(
-                                        label: '6 ខែមុន',
-                                        icon: Icons.today,
-                                        value: 6,
-                                      ),
-                                    ],
-                                    initialSelectedValue: 1,
-                                    onOptionSelected: (value) {
-                                      setState(() {
-                                        // Update state if needed in parent
-                                      });
-                                    },
-                                  ),
-                              useRootNavigator: true,
-                            );
-                          }),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 0),
-                      child: Divider(thickness: 1, color: Color(0xFFE5E7EB)),
+                  ),
+                  // Scrollable Transaction List
+                  Expanded(
+                    child: RefreshIndicator(
+                      key: _refreshIndicatorKey,
+                      color: Colors.blue[800],
+                      backgroundColor: Colors.white,
+                      onRefresh: () => _refreshData(provider),
+                      child:
+                          provider.isLoading
+                              ? const CSaleSkeleton()
+                              : provider.error != null
+                              ? const Center(
+                                child: Text('Something went wrong'),
+                              )
+                              : ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                itemCount: provider.groupedTransactions.length,
+                                itemBuilder: (context, index) {
+                                  final group =
+                                      provider.groupedTransactions[index];
+                                  return Column(
+                                    children: [
+                                      _buildDateHeader(group['date']),
+                                      ...group['transactions']
+                                          .asMap()
+                                          .entries
+                                          .map((entry) {
+                                            final transaction = entry.value;
+                                            final DateTime orderedAt =
+                                                DateTime.parse(
+                                                  transaction['ordered_at'],
+                                                ).toLocal();
+                                            final String formattedDate =
+                                                DateFormat(
+                                                  'dd-MM-yyyy',
+                                                ).format(orderedAt);
+                                            final String formattedTime =
+                                                DateFormat(
+                                                  'hh:mm a',
+                                                ).format(orderedAt);
+                                            return _buildTransactionItem(
+                                              '#${transaction['receipt_number']}',
+                                              formattedDate,
+                                              formattedTime,
+                                              NumberFormat("#,##0 ៛").format(
+                                                transaction['total_price'],
+                                              ),
+                                              transaction['platform'],
+                                              transaction['id'],
+                                              transaction,
+                                              provider,
+                                            );
+                                          })
+                                          .toList(),
+                                    ],
+                                  );
+                                },
+                              ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-           body: GestureDetector(
-  behavior: HitTestBehavior.opaque,
-  onTap: () {
-    FocusScope.of(context).unfocus();
-  },
-  child: SafeArea(
-    child: RefreshIndicator(
-      key: _refreshIndicatorKey,
-      color: Colors.blue[800],
-      backgroundColor: Colors.white,
-      onRefresh: () => _refreshData(provider),
-      child: provider.isLoading
-          ? const CSaleSkeleton()
-          : provider.error != null
-              ? const Center(child: Text('Something went wrong'))
-              : ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: provider.groupedTransactions.length,
-                  itemBuilder: (context, index) {
-                    final group = provider.groupedTransactions[index];
-                    return Column(
-                      children: [
-                        _buildDateHeader(group['date']),
-                        ...group['transactions']
-                            .asMap()
-                            .entries
-                            .map((entry) {
-                              final transaction = entry.value;
-                              final DateTime orderedAt =
-                                  DateTime.parse(transaction['ordered_at']).toLocal();
-                              final String formattedDate =
-                                  DateFormat('dd-MM-yyyy').format(orderedAt);
-                              final String formattedTime =
-                                  DateFormat('hh:mm a').format(orderedAt);
-                              return _buildTransactionItem(
-                                '#${transaction['receipt_number']}',
-                                formattedDate,
-                                formattedTime,
-                                NumberFormat("#,##0 ៛").format(
-                                  transaction['total_price'],
-                                ),
-                                transaction['platform'],
-                                transaction['id'],
-                                transaction,
-                                provider,
-                              );
-                            })
-                            .toList(),
-                      ],
-                    );
-                  },
-                ),
-    ),
-  ),
-),
           ),
         );
       },
@@ -615,29 +597,23 @@ class _SortOptionsSheetState extends State<SortOptionsSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 16,
-      ), // Only top/bottom padding
+      padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-            ), // Match ListTile default horizontal padding
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               widget.headerTitle,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(height: 12), // Space between header and list
+          const SizedBox(height: 12),
           ...widget.options.map((option) {
             return ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-              ), // Explicit padding to match header
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               leading: Icon(option.icon, color: HColors.darkgrey),
               title: Text(option.label),
               trailing:

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 // =======================>> Third-Party Packages
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart'; // Add go_router import
 
 // =======================>> Shared Components & Helpers
 import 'package:calendar/shared/entity/helper/colors.dart';
@@ -309,158 +310,179 @@ class _TransactionDetailModalState extends State<TransactionDetailModal>
                                   0.0;
                               final qty = (item['qty'] as num?)?.toInt() ?? 1;
                               final totalItemPrice = unitPrice * qty;
+                              final productId = product['id']?.toString();
 
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        children: [
-                                          Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Container(
-                                                width: 48,
-                                                height: 48,
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                  color: const Color(
-                                                    0xFFF9FAFB,
+                              return InkWell(
+                                onTap:
+                                    productId != null
+                                        ? () {
+                                          context.push(
+                                            '/product-detail/$productId',
+                                          );
+                                        }
+                                        : null,
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Container(
+                                                  width: 48,
+                                                  height: 48,
+                                                  decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8,
+                                                        ),
+                                                    color: const Color(
+                                                      0xFFF9FAFB,
+                                                    ),
+                                                  ),
+                                                  child: ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8,
+                                                        ),
+                                                    child:
+                                                        product['image'] != null
+                                                            ? Image.network(
+                                                              'https://pos-v2-file.uat.camcyber.com/${product['image']}',
+                                                              fit: BoxFit.cover,
+                                                              errorBuilder:
+                                                                  (
+                                                                    context,
+                                                                    error,
+                                                                    stackTrace,
+                                                                  ) => const Icon(
+                                                                    Icons
+                                                                        .image_not_supported,
+                                                                    color: Color(
+                                                                      0xFF9CA3AF,
+                                                                    ),
+                                                                    size: 24,
+                                                                  ),
+                                                            )
+                                                            : const Icon(
+                                                              Icons
+                                                                  .image_not_supported,
+                                                              color: Color(
+                                                                0xFF9CA3AF,
+                                                              ),
+                                                              size: 24,
+                                                            ),
                                                   ),
                                                 ),
-                                                child: ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                  child:
-                                                      product['image'] != null
-                                                          ? Image.network(
-                                                            'https://pos-v2-file.uat.camcyber.com/${product['image']}',
-                                                            fit: BoxFit.cover,
-                                                            errorBuilder:
-                                                                (
-                                                                  context,
-                                                                  error,
-                                                                  stackTrace,
-                                                                ) => const Icon(
-                                                                  Icons
-                                                                      .image_not_supported,
-                                                                  color: Color(
-                                                                    0xFF9CA3AF,
-                                                                  ),
-                                                                  size: 24,
-                                                                ),
-                                                          )
-                                                          : const Icon(
-                                                            Icons
-                                                                .image_not_supported,
-                                                            color: Color(
-                                                              0xFF9CA3AF,
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          Flexible(
+                                                            child: Text(
+                                                              product['name'] ??
+                                                                  'Unknown',
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              style: const TextStyle(
+                                                                fontSize: 16,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w400,
+                                                                color:
+                                                                    Colors
+                                                                        .black,
+                                                                height: 1.2,
+                                                              ),
                                                             ),
-                                                            size: 24,
                                                           ),
+                                                          const SizedBox(
+                                                            width: 6,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      const SizedBox(height: 4),
+                                                      Row(
+                                                        children: [
+                                                          SizedBox(
+                                                            width: 60,
+                                                            child: Text(
+                                                              '${NumberFormat("#,##0").format(unitPrice)} ៛',
+                                                              style:
+                                                                  const TextStyle(
+                                                                    fontSize:
+                                                                        14,
+                                                                    color:
+                                                                        HColors
+                                                                            .grey,
+                                                                  ),
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .left,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Column(
+                                                // qty & Total Price
+                                                Column(
                                                   crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
+                                                      CrossAxisAlignment.end,
                                                   children: [
-                                                    Row(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        Flexible(
-                                                          child: Text(
-                                                            product['name'] ??
-                                                                'Unknown',
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style:
-                                                                const TextStyle(
-                                                                  fontSize: 16,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w400,
-                                                                  color:
-                                                                      Colors
-                                                                          .black,
-                                                                  height: 1.2,
-                                                                ),
-                                                          ),
+                                                    Text(
+                                                      '× $qty',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        color: Color(
+                                                          0xFF6B7280,
                                                         ),
-                                                        const SizedBox(
-                                                          width: 6,
-                                                        ),
-                                                      ],
+                                                      ),
                                                     ),
                                                     const SizedBox(height: 4),
-                                                    Row(
-                                                      children: [
-                                                        SizedBox(
-                                                          width: 60,
-                                                          child: Text(
-                                                            '${NumberFormat("#,##0").format(unitPrice)} ៛',
-                                                            style:
-                                                                const TextStyle(
-                                                                  fontSize: 14,
-                                                                  color:
-                                                                      HColors
-                                                                          .grey,
-                                                                ),
-                                                            textAlign:
-                                                                TextAlign.left,
-                                                          ),
-                                                        ),
-                                                      ],
+                                                    Text(
+                                                      '${NumberFormat("#,##0").format(totalItemPrice)} ៛',
+                                                      style: const TextStyle(
+                                                        fontSize: 16,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        color:
+                                                            HColors.greenData,
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
-                                              ),
-                                              // qty & Total Price
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.end,
-                                                children: [
-                                                  Text(
-                                                    '× $qty',
-                                                    style: const TextStyle(
-                                                      fontSize: 14,
-                                                      color: Color(0xFF6B7280),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 4),
-                                                  Text(
-                                                    '${NumberFormat("#,##0").format(totalItemPrice)} ៛',
-                                                    style: const TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      color: HColors.greenData,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              left: 60,
+                                              ],
                                             ),
-                                            child: Divider(
-                                              thickness: 1,
-                                              color: const Color(0xFFE5E7EB),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                left: 60,
+                                              ),
+                                              child: Divider(
+                                                thickness: 1,
+                                                color: const Color(0xFFE5E7EB),
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               );
                             } else {
