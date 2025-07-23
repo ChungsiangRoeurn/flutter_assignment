@@ -30,6 +30,7 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider() {
     handleCheckAuth();
   }
+
   // Handle user login
   Future<void> handleLogin({
     required String username,
@@ -184,6 +185,73 @@ class AuthProvider extends ChangeNotifier {
     } catch (e) {
       print('❌ Error saving auth data: $e');
       rethrow;
+    }
+  }
+
+  // Update profile
+  Future<void> updateProfile({
+    required String name,
+    required String email,
+    required String phone,
+    String? imageBase64,
+  }) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final response = await _authService.updateProfile(
+        name: name,
+        email: email,
+        phone: phone,
+        imageBase64: imageBase64,
+      );
+
+      String? token = response['token'];
+      if (token != null) {
+        await saveAuthData(token);
+      } else {
+        // Update storage directly if no new token is provided
+        await _storage.write(key: 'name', value: name);
+        await _storage.write(key: 'email', value: email);
+        await _storage.write(key: 'phone_number', value: phone);
+        if (imageBase64 != null) {
+          await _storage.write(
+            key: 'avatar',
+            value:
+                imageBase64.startsWith('data:image')
+                    ? imageBase64.split(',').last
+                    : imageBase64,
+          );
+        }
+      }
+    } catch (e) {
+      _error = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // Update password
+  Future<void> updatePassword({
+    required String password,
+    required String confirmPassword,
+  }) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _authService.updatePassword(
+        password: password,
+        confirmPassword: confirmPassword,
+      );
+    } catch (e) {
+      _error = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
@@ -450,8 +518,7 @@ class AuthProvider extends ChangeNotifier {
         return null;
       }
 
-      final DateTime loginTime =
-          DateTime.parse(iatStr).toLocal(); 
+      final DateTime loginTime = DateTime.parse(iatStr).toLocal();
       final DateTime now = DateTime.now();
       final Duration difference = now.difference(loginTime);
 

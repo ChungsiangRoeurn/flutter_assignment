@@ -2,6 +2,7 @@
 import 'package:calendar/shared/entity/enum/e_variable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:go_router/go_router.dart';
 
 // =======================>> Providers Components
 import 'package:calendar/providers/global/auth_provider.dart';
@@ -23,136 +24,206 @@ class ProfileScreen2 extends StatefulWidget {
 // ::: Class-sp1 > _ProfileScreen2State (State<ProfileScreen2>)
 class _ProfileScreen2State extends State<ProfileScreen2> {
   final storage = FlutterSecureStorage();
-  String? userName;
-  String? userAvatar;
-  String? userPhone;
-  String? userEmail;
-  String? userRole;
-  bool isLoading = true;
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
     super.initState();
-    _loadUserData();
+    // // Load initial data without calling setState during build
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    //   authProvider.handleCheckAuth().catchError((e) {
+    //     if (mounted) {
+    //       _scaffoldMessengerKey.currentState?.showSnackBar(
+    //         SnackBar(content: Text('Error loading user data: $e')),
+    //       );
+    //     }
+    //   });
+    // });
   }
 
-  Future<void> _loadUserData() async {
-    final AuthProvider authProvider = AuthProvider();
-    try {
-      final name = await authProvider.getUserName();
-      final avatar = await authProvider.getUserAvatar();
-      final email = await authProvider.getUserEmail();
-      final phone = await authProvider.getUserPhone();
-      final role = await authProvider.getUserRole();
-
-      if (mounted) {
-        setState(() {
-          userName = name ?? 'Unknown User';
-          userAvatar = avatar;
-          userPhone = phone ?? 'No Phone';
-          userRole = role ?? 'No Role';
-          userEmail = email ?? 'No Email';
-          isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          userName = 'Unknown User';
-          userPhone = 'No Phone';
-          userRole = 'No Role';
-          userEmail = 'No Email';
-          isLoading = false;
-        });
-      }
-    }
+  void showEditOptions() {
+    showModalBottomSheet(
+      useRootNavigator: true,
+      isScrollControlled: false,
+      context: context,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                ListTile(
+                  leading: Icon(Icons.edit, color: HColors.darkgrey),
+                  title: Text('កែប្រែគណនី'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('/update-profile');
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.lock_outline, color: HColors.darkgrey),
+                  title: Text('កែប្រែពាក្យសម្ងាត់'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('/update-password');
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<AuthProvider>(
       builder: (context, authProvider, child) {
-        return Scaffold(
-          backgroundColor: Colors.white,
-          // appBar
-          appBar: AppBar(
-            title: Text(
-              "គណនី",
-              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 20),
+        return ScaffoldMessenger(
+          key: _scaffoldMessengerKey,
+          child: Scaffold(
+            backgroundColor: Colors.white,
+            // appBar
+            appBar: AppBar(
+              title: Text(
+                "គណនី",
+                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 20),
+              ),
+              centerTitle: true,
             ),
-            centerTitle: true,
-          ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  CustomHeader(),
-                  UserProfileHeaderAcc(
-                    authProvider: authProvider,
-                    userName: userName,
-                    userEmail: userEmail,
-                    userPhone: userPhone,
-                  ),
-                  SizedBox(height: 4),
-                  // Profile Actions
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Card(
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        side: BorderSide(
-                          color: HColors.darkgrey.withOpacity(0.2),
+            body:
+                authProvider.isChecking
+                    ? Center(child: CircularProgressIndicator())
+                    : SafeArea(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            CustomHeader(),
+                            FutureBuilder<Map<String, String?>>(
+                              future: Future.wait([
+                                authProvider.getUserName(),
+                                authProvider.getUserEmail(),
+                                authProvider.getUserPhone(),
+                                authProvider.getUserAvatar(),
+                                authProvider.getUserRole(),
+                                authProvider.getLastUpdated(),
+                              ]).then(
+                                (results) => {
+                                  'name': results[0],
+                                  'email': results[1],
+                                  'phone': results[2],
+                                  'avatar': results[3],
+                                  'role': results[4],
+                                  'lastLogin': results[5],
+                                },
+                              ),
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState ==
+                                    ConnectionState.waiting) {
+                                  return Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                }
+                                if (snapshot.hasError) {
+                                  return Center(
+                                    child: Text(
+                                      'Error: ${snapshot.error ?? 'Unknown'}',
+                                    ),
+                                  );
+                                }
+                                final userData =
+                                    snapshot.data ??
+                                    {
+                                      'name': 'Unknown User',
+                                      'email': 'No Email',
+                                      'phone': 'No Phone',
+                                      'avatar': null,
+                                      'role': 'No Role',
+                                      'lastLogin': 'Unknown',
+                                    };
+                                return UserProfileHeaderAcc(
+                                  authProvider: authProvider,
+                                  userName: userData['name'],
+                                  userEmail: userData['email'],
+                                  userPhone: userData['phone'],
+                                  userAvatar: userData['avatar'],
+                                  userRole: userData['role'],
+                                  lastLogin: userData['lastLogin'],
+                                  onEditPressed: showEditOptions,
+                                );
+                              },
+                            ),
+                            SizedBox(height: 4),
+                            // Profile Actions
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: Card(
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  side: BorderSide(
+                                    color: HColors.darkgrey.withOpacity(0.2),
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    // Security
+                                    ProfileActionItem(
+                                      icon: Icons.shield_outlined,
+                                      text: 'ពាក្យសម្ងាត់ និងសុវត្ថិភាព',
+                                      trailingIcon: Icons.check_circle,
+                                      isVerified: true,
+                                      onTap: () {},
+                                    ),
+                                    // Notifications
+                                    ProfileActionItem(
+                                      icon: Icons.notifications_active,
+                                      text: 'ការជូនដំណឹង',
+                                      onTap: () {},
+                                    ),
+                                    // App Version
+                                    ProfileActionItem(
+                                      icon: Icons.info_outline,
+                                      text: 'អំពីកម្មវិធី',
+                                      trailingText: 'ជំនាន់ 1.0.0',
+                                      onTap: () {},
+                                    ),
+                                    // Log Out
+                                    ProfileActionItem(
+                                      icon: Icons.logout,
+                                      text: 'ចាកចេញ',
+                                      onTap: () {
+                                        showConfirmDialog(
+                                          context,
+                                          'បញ្ជាក់ការចាកចេញ',
+                                          'តើអ្នកពិតជាប្រាកដចង់ចាកចេញមែនឬទេ?',
+                                          DialogType.primary,
+                                          () async {
+                                            await authProvider.handleLogout();
+                                            await storage.delete(
+                                              key: 'checkIn',
+                                            );
+                                            context.go('/login');
+                                          },
+                                        );
+                                      },
+                                      isLast: true,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Column(
-                        children: [
-                          // Security
-                          ProfileActionItem(
-                            icon: Icons.shield_outlined,
-                            text: 'ពាក្យសម្ងាត់ និងសុវត្ថិភាព',
-                            trailingIcon: Icons.check_circle,
-                            isVerified: true,
-                            onTap: () {},
-                          ),
-                          // Notifications
-                          ProfileActionItem(
-                            icon: Icons.notifications_active,
-                            text: 'ការជូនដំណឹង',
-                            onTap: () {},
-                          ),
-                          // App Version
-                          ProfileActionItem(
-                            icon: Icons.info_outline,
-                            text: 'អំពីកម្មវិធី',
-                            trailingText: 'ជំនាន់ 1.0.0',
-                            onTap: () {},
-                          ),
-                          // Log Out
-                          ProfileActionItem(
-                            icon: Icons.logout,
-                            text: 'ចាកចេញ',
-                            onTap: () {
-                              showConfirmDialog(
-                                context,
-                                'បញ្ជាក់ការចាកចេញ',
-                                'តើអ្នកពិតជាប្រាកដចង់ចាកចេញមែនឬទេ?',
-                                DialogType.primary,
-                                () async {
-                                  await authProvider.handleLogout();
-                                  await storage.delete(key: 'checkIn');
-                                },
-                              );
-                            },
-                            isLast: true,
-                          ),
-                        ],
-                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
           ),
         );
       },
@@ -160,12 +231,16 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
   }
 }
 
-// ::: Class-c1 > UserProfileHeaderAcc (StatefulWidget)
-class UserProfileHeaderAcc extends StatefulWidget {
+// ::: Class-c1 > UserProfileHeaderAcc (StatelessWidget)
+class UserProfileHeaderAcc extends StatelessWidget {
   final AuthProvider authProvider;
   final String? userName;
   final String? userEmail;
   final String? userPhone;
+  final String? userAvatar;
+  final String? userRole;
+  final String? lastLogin;
+  final VoidCallback? onEditPressed;
 
   const UserProfileHeaderAcc({
     super.key,
@@ -173,63 +248,11 @@ class UserProfileHeaderAcc extends StatefulWidget {
     this.userName,
     this.userEmail,
     this.userPhone,
+    this.userAvatar,
+    this.userRole,
+    this.lastLogin,
+    this.onEditPressed,
   });
-
-  @override
-  State<UserProfileHeaderAcc> createState() => _UserProfileHeaderAccState();
-}
-
-// ::: Class-sc1 > _UserProfileHeaderAccState (UserProfileHeaderAcc>)
-class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
-  String? userName;
-  String? userAvatar;
-  String? userRole;
-  String? userPhone;
-  String? userEmail;
-  String? lastLogin;
-  bool isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadUserData();
-  }
-
-  Future<void> _loadUserData() async {
-    try {
-      final name = await widget.authProvider.getUserName();
-      final avatar = await widget.authProvider.getUserAvatar();
-      final phone = await widget.authProvider.getUserPhone();
-      final email = await widget.authProvider.getUserEmail();
-      final role = await widget.authProvider.getUserRole();
-      final lastLoginTime = await widget.authProvider.getLastUpdated();
-
-      print("🔍 Loading user data - Name: $name, Role: $role,");
-      if (mounted) {
-        setState(() {
-          userName = name ?? 'Unknown User';
-          userAvatar = avatar;
-          userPhone = phone ?? 'No Phone';
-          userEmail = email ?? 'No Email';
-          userRole = role ?? 'No Role';
-          lastLogin = lastLoginTime ?? 'Unknown';
-          isLoading = false;
-        });
-      }
-    } catch (e) {
-      print("❌ Error loading user data: $e");
-      if (mounted) {
-        setState(() {
-          userName = 'Unknown User';
-          userRole = 'No Role';
-          userPhone = 'No Phone';
-          userEmail = 'No Email';
-          lastLogin = 'Unknown';
-          isLoading = false;
-        });
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -266,8 +289,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
               Row(
                 children: [
                   Text(
-                    // 'ចាន់ សុវ៉ាន់ណេត',
-                    widget.userName ?? 'Unknown User',
+                    userName ?? 'Unknown User',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
@@ -276,7 +298,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                   ),
                   Spacer(),
                   IconButton(
-                    onPressed: () {},
+                    onPressed: onEditPressed,
                     icon: Icon(Icons.edit, size: 20, color: Colors.grey[700]),
                   ),
                   SizedBox(width: 4),
@@ -304,7 +326,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                         Icon(Icons.phone, size: 13, color: Colors.grey[700]),
                         SizedBox(width: 4),
                         Text(
-                          widget.userPhone ?? 'No Phone',
+                          userPhone ?? 'No Phone',
                           style: TextStyle(fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -327,8 +349,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                         SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            widget.userEmail ?? 'No Email',
-                            // 'borath.muniroath@gmail.com',
+                            userEmail ?? 'No Email',
                             style: TextStyle(fontSize: 12),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -338,12 +359,10 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
                   ),
 
                   // Separator
-                  // SizedBox(width: 6),
                   Text(
                     '|',
                     style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                   ),
-                  // SizedBox(width: 6),
 
                   // Last login
                   Flexible(
@@ -398,7 +417,7 @@ class _UserProfileHeaderAccState extends State<UserProfileHeaderAcc> {
 
     return ClipOval(
       child: Container(
-        width: 100, // radius * 2 (e.g., for radius 50)
+        width: 100,
         height: 100,
         color: Colors.grey.withOpacity(0.1),
         child: avatarImage,

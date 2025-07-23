@@ -1,4 +1,6 @@
 // =======================>> Flutter Core
+import 'package:calendar/screen/s1-account/profile/update_password_screen.dart';
+import 'package:calendar/screen/s1-account/profile/update_profile_screen.dart';
 import 'package:calendar/screen/s3-cashier/c2-sale/c_sale_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -661,6 +663,14 @@ final GoRouter _router = GoRouter(
         final name = state.pathParameters['name'];
         return UpdateProductTypeScreen(id: id!, image: image!, name: name!);
       },
+    ),
+    GoRoute(
+      path: AppRoutes.updateProfile,
+      builder: (context, state) => const UpdateProfileScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.updatePassword,
+      builder: (context, state) => const UpdatePasswordScreen(),
     ),
   ],
   errorBuilder:
