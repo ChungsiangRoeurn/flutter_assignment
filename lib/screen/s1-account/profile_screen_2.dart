@@ -1,4 +1,5 @@
 // =======================>> Flutter Core
+import 'package:calendar/screen/s1-account/profile_screen.dart';
 import 'package:calendar/shared/entity/enum/e_variable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -231,7 +232,6 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
   }
 }
 
-// ::: Class-c1 > UserProfileHeaderAcc (StatelessWidget)
 class UserProfileHeaderAcc extends StatelessWidget {
   final AuthProvider authProvider;
   final String? userName;
@@ -256,6 +256,12 @@ class UserProfileHeaderAcc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Get screen width for responsive sizing
+    final screenWidth = MediaQuery.of(context).size.width;
+    final iconSize = screenWidth * 0.045; 
+    final textSize = screenWidth * 0.035; 
+    final paddingSize = screenWidth * 0.02; 
+
     return Column(
       children: [
         Stack(
@@ -263,8 +269,10 @@ class UserProfileHeaderAcc extends StatelessWidget {
           children: [
             // Background image
             Container(
-              height: 200,
-              width: MediaQuery.of(context).size.width,
+              height:
+                  screenWidth *
+                  0.5, 
+              width: screenWidth,
               decoration: BoxDecoration(
                 image: DecorationImage(
                   image: AssetImage('assets/images/pos1.png'),
@@ -274,14 +282,17 @@ class UserProfileHeaderAcc extends StatelessWidget {
             ),
 
             // Profile avatar
-            Positioned(left: 16, bottom: -40, child: _buildAvatar()),
+            Positioned(
+              left: paddingSize * 2, 
+              bottom: -screenWidth * 0.1, 
+              child: _buildAvatar(screenWidth),
+            ),
           ],
         ),
-        SizedBox(height: 48),
-
+        SizedBox(height: screenWidth * 0.12), 
         // Info and action
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: EdgeInsets.symmetric(horizontal: paddingSize * 2), 
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -291,102 +302,75 @@ class UserProfileHeaderAcc extends StatelessWidget {
                   Text(
                     userName ?? 'Unknown User',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: screenWidth * 0.06, 
                       fontWeight: FontWeight.w500,
                       color: Colors.black87,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                   Spacer(),
                   IconButton(
                     onPressed: onEditPressed,
-                    icon: Icon(Icons.edit, size: 20, color: Colors.grey[700]),
+                    icon: Icon(
+                      Icons.edit,
+                      size: screenWidth * 0.05, 
+                      color: Colors.grey[700],
+                    ),
                   ),
-                  SizedBox(width: 4),
+                  SizedBox(width: paddingSize), 
                   IconButton(
                     onPressed: () {},
                     icon: Icon(
                       Icons.settings,
-                      size: 20,
+                      size: screenWidth * 0.05, 
                       color: Colors.grey[700],
                     ),
                   ),
                 ],
               ),
 
-              SizedBox(height: 4),
-
-              // Contact Row
-              Row(
-                children: [
-                  // Phone number
-                  Flexible(
-                    flex: 2,
-                    child: Row(
-                      children: [
-                        Icon(Icons.phone, size: 13, color: Colors.grey[700]),
-                        SizedBox(width: 4),
-                        Text(
-                          userPhone ?? 'No Phone',
-                          style: TextStyle(fontSize: 12),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+              SizedBox(height: paddingSize * 2), 
+              // Contact Row (Scrollable)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const ClampingScrollPhysics(),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    // Phone number
+                    _buildContactItem(
+                      context: context, // Pass context
+                      icon: Icons.phone,
+                      text: userPhone ?? 'No Phone',
+                      iconSize: iconSize,
+                      textSize: textSize,
+                      paddingSize: paddingSize,
                     ),
-                  ),
-
-                  // Separator
-                  Text(
-                    '|',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                  ),
-
-                  // Email
-                  Flexible(
-                    flex: 4,
-                    child: Row(
-                      children: [
-                        Icon(Icons.email, size: 13, color: Colors.grey[700]),
-                        SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            userEmail ?? 'No Email',
-                            style: TextStyle(fontSize: 12),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                    _buildSeparator(paddingSize, textSize),
+                    // Email
+                    _buildContactItem(
+                      context: context, // Pass context
+                      icon: Icons.email,
+                      text: userEmail ?? 'No Email',
+                      iconSize: iconSize,
+                      textSize: textSize,
+                      paddingSize: paddingSize,
                     ),
-                  ),
-
-                  // Separator
-                  Text(
-                    '|',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                  ),
-
-                  // Last login
-                  Flexible(
-                    flex: 1,
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.access_time,
-                          size: 14,
-                          color: Colors.grey[700],
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          lastLogin ?? 'Unknown',
-                          style: TextStyle(fontSize: 12),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                    _buildSeparator(paddingSize, textSize),
+                    // Last login
+                    _buildContactItem(
+                      context: context, // Pass context
+                      icon: Icons.access_time,
+                      text: lastLogin ?? 'Unknown',
+                      iconSize: iconSize,
+                      textSize: textSize,
+                      paddingSize: paddingSize,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
 
-              SizedBox(height: 8),
+              SizedBox(height: paddingSize * 2), // ~16px
             ],
           ),
         ),
@@ -394,7 +378,54 @@ class UserProfileHeaderAcc extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar() {
+  // Helper method to build contact item
+  Widget _buildContactItem({
+    required BuildContext context, // Add context parameter
+    required IconData icon,
+    required String text,
+    required double iconSize,
+    required double textSize,
+    required double paddingSize,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: paddingSize),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: iconSize, color: Colors.grey[700]),
+          SizedBox(width: paddingSize * 0.75), // ~6px
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth:
+                  MediaQuery.of(context).size.width * 0.3, // Use passed context
+            ),
+            child: Text(
+              text,
+              style: TextStyle(fontSize: textSize, color: Colors.grey[800]),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Helper method to build separator
+  Widget _buildSeparator(double paddingSize, double textSize) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: paddingSize),
+      child: Text(
+        '|',
+        style: TextStyle(
+          fontSize: textSize * 1.1, // Slightly larger for separator
+          color: Colors.grey[600],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvatar(double screenWidth) {
     Widget avatarImage;
 
     if (userAvatar != null && userAvatar!.isNotEmpty) {
@@ -402,111 +433,62 @@ class UserProfileHeaderAcc extends StatelessWidget {
         avatarImage = Image.network(
           userAvatar!,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildDefaultAvatar(),
+          errorBuilder:
+              (context, error, stackTrace) => _buildDefaultAvatar(screenWidth),
         );
       } else {
         avatarImage = Image.network(
           '$mainUrlFile$userAvatar',
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildDefaultAvatar(),
+          errorBuilder:
+              (context, error, stackTrace) => _buildDefaultAvatar(screenWidth),
         );
       }
     } else {
-      avatarImage = _buildDefaultAvatar();
+      avatarImage = _buildDefaultAvatar(screenWidth);
     }
 
-    return ClipOval(
-      child: Container(
-        width: 100,
-        height: 100,
-        color: Colors.grey.withOpacity(0.1),
-        child: avatarImage,
+    final double avatarSize = screenWidth * 0.25; // ~100px
+    final double borderSize = 4.0;
+
+    return Container(
+      padding: EdgeInsets.all(borderSize),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white, // Background color
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ClipOval(
+        child: Container(
+          width: avatarSize,
+          height: avatarSize,
+          color: Colors.white,
+          child: avatarImage,
+        ),
       ),
     );
   }
 
-  Widget _buildDefaultAvatar() {
+  Widget _buildDefaultAvatar(double screenWidth) {
     return Container(
-      width: 40.0,
-      height: 40.0,
+      width: screenWidth * 0.25, 
+      height: screenWidth * 0.25, 
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.grey.withOpacity(0.5),
       ),
-      child: const Center(
-        child: Icon(Icons.person, size: 24.0, color: Colors.white),
-      ),
-    );
-  }
-}
-
-// ::: Class-c2 > ProfileActionItem (StatelessWidget)
-class ProfileActionItem extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final String? trailingText;
-  final IconData? trailingIcon;
-  final bool isVerified;
-  final VoidCallback onTap;
-  final bool isLast;
-
-  const ProfileActionItem({
-    super.key,
-    required this.icon,
-    required this.text,
-    this.trailingText,
-    this.trailingIcon,
-    this.isVerified = false,
-    required this.onTap,
-    this.isLast = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Icon(icon, size: 24, color: HColors.darkgrey),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(text, style: const TextStyle(fontSize: 16)),
-                ),
-                if (trailingIcon != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8, right: 8),
-                    child: Icon(
-                      trailingIcon,
-                      size: 16,
-                      color: isVerified ? Colors.green : HColors.darkgrey,
-                    ),
-                  ),
-                if (trailingText != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8, right: 8),
-                    child: Text(
-                      trailingText!,
-                      style: TextStyle(fontSize: 14, color: HColors.darkgrey),
-                    ),
-                  ),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: HColors.darkgrey,
-                ),
-              ],
-            ),
-          ),
-          if (!isLast)
-            Divider(height: 1, color: HColors.darkgrey.withOpacity(0.1)),
-        ],
+      child: Center(
+        child: Icon(
+          Icons.person,
+          size: screenWidth * 0.125, 
+          color: Colors.white,
+        ),
       ),
     );
   }
