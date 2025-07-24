@@ -24,28 +24,28 @@ class CashierSaleScreen extends StatefulWidget {
 class _CashierSaleScreenState extends State<CashierSaleScreen> {
   final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey =
       GlobalKey<RefreshIndicatorState>();
-  bool _isFilterRowVisible = false; // State to toggle filter row visibility
+  bool _isFilterRowVisible = false;
 
   Future<void> _refreshData(SaleProvider provider) async {
-    await provider.getDataCashier(); // Refresh data from API
+    await provider.getDataCashier();
   }
 
-  // Function to show modal bottom sheet with fade-in animation
   void _showTransactionDetails(
     BuildContext context,
     Map<String, dynamic> transaction,
   ) {
-    showGeneralDialog(
+    showCustomBottomSheet(
       context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 300),
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(opacity: animation, child: child);
-      },
-      pageBuilder: (context, animation, secondaryAnimation) {
-        return TransactionDetailModal(transaction: transaction);
-      },
+      builder: (context) => TransactionDetailModal(transaction: transaction),
+      isScrollControlled: true,
+      barrierColor: Colors.black.withOpacity(0.4),
+      backgroundColor: Colors.black.withOpacity(0.0),
+      useRootNavigator: true,
+      enableDrag: true,
+      isDismissible: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+      ),
     );
   }
 
@@ -87,7 +87,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
           bottom: true,
           child: Scaffold(
             backgroundColor: Colors.white,
-
             body: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
@@ -100,7 +99,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
               },
               child: Column(
                 children: [
-                  // Fixed Search and Filter Section
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -116,7 +114,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                     ),
                     child: Column(
                       children: [
-                        // Search Bar
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
@@ -167,7 +164,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                             ],
                           ),
                         ),
-                        // Filter Row
                         Visibility(
                           visible: _isFilterRowVisible,
                           child: GestureDetector(
@@ -177,7 +173,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                               padding: const EdgeInsets.only(top: 8),
                               child: Row(
                                 children: [
-                                  // Sort Icon Button
                                   GestureDetector(
                                     onTap: () {
                                       showCustomBottomSheet(
@@ -311,7 +306,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                       ],
                     ),
                   ),
-                  // Scrollable Transaction List
                   Expanded(
                     child: RefreshIndicator(
                       key: _refreshIndicatorKey,
@@ -561,7 +555,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
   }
 }
 
-// Reusable Sort Options Sheet
 class SortOption {
   final String label;
   final IconData icon;
