@@ -24,54 +24,123 @@ class CashierSaleScreen extends StatefulWidget {
 class _CashierSaleScreenState extends State<CashierSaleScreen> {
   final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey =
       GlobalKey<RefreshIndicatorState>();
-  bool _isFilterRowVisible = false; // State to toggle filter row visibility
+  bool _isFilterRowVisible = false;
+  String? _searchQuery;
+  String? _platform;
+  String? _startDate;
+  String? _endDate;
+  int _sortValue = 1;
 
   Future<void> _refreshData(SaleProvider provider) async {
-    await provider.getDataCashier(); // Refresh data from API
+    await provider.getDataCashier(
+      from: _startDate,
+      to: _endDate,
+      platform: _platform,
+      key: _searchQuery, // This should now work
+      sort: _sortValue == 2 ? 'total_price' : 'ordered_at',
+      order: 'DESC',
+    );
   }
 
-  // Function to show modal bottom sheet with fade-in animation
+  void _setDateRange(int value) {
+    final now = DateTime.now();
+    String? start;
+    String? end;
+
+    switch (value) {
+      case 1: // All
+        start = null;
+        end = null;
+        break;
+      case 2: // Today
+        start = DateFormat('yyyy-MM-dd').format(now);
+        end = start;
+        break;
+      case 3: // This Week
+        start = DateFormat(
+          'yyyy-MM-dd',
+        ).format(now.subtract(Duration(days: now.weekday - 1)));
+        end = DateFormat('yyyy-MM-dd').format(now);
+        break;
+      case 4: // This Month
+        start = DateFormat(
+          'yyyy-MM-dd',
+        ).format(DateTime(now.year, now.month, 1));
+        end = DateFormat('yyyy-MM-dd').format(now);
+        break;
+      case 5: // Last 3 Months
+        start = DateFormat(
+          'yyyy-MM-dd',
+        ).format(DateTime(now.year, now.month - 3, 1));
+        end = DateFormat('yyyy-MM-dd').format(now);
+        break;
+      case 6: // Last 6 Months
+        start = DateFormat(
+          'yyyy-MM-dd',
+        ).format(DateTime(now.year, now.month - 6, 1));
+        end = DateFormat('yyyy-MM-dd').format(now);
+        break;
+    }
+
+    setState(() {
+      _startDate = start;
+      _endDate = end;
+    });
+    _refreshData(Provider.of<SaleProvider>(context, listen: false));
+  }
+
   void _showTransactionDetails(
     BuildContext context,
     Map<String, dynamic> transaction,
   ) {
-    showGeneralDialog(
+    showCustomBottomSheet(
       context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 300),
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(opacity: animation, child: child);
-      },
-      pageBuilder: (context, animation, secondaryAnimation) {
-        return TransactionDetailModal(transaction: transaction);
-      },
+      builder: (context) => TransactionDetailModal(transaction: transaction),
+      isScrollControlled: true,
+      barrierColor: Colors.black.withOpacity(0.4),
+      backgroundColor: Colors.black.withOpacity(0.0),
+      useRootNavigator: true,
+      enableDrag: true,
+      isDismissible: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+      ),
     );
   }
 
-  Widget _buildFilterButton(String label, VoidCallback onTap) {
+  Widget _buildFilterButton(
+    String label,
+    VoidCallback onTap, {
+    bool isActive = false,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isActive ? HColors.blue.withOpacity(0.1) : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: HColors.grey.withOpacity(0.4)),
+          border: Border.all(
+            color: isActive ? HColors.blue : HColors.grey.withOpacity(0.4),
+            width: isActive ? 1.5 : 1.0,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 14, color: Colors.black),
+              style: TextStyle(
+                fontSize: 14,
+                color: isActive ? HColors.blue : Colors.black,
+              ),
             ),
             const SizedBox(width: 8),
-            const Icon(
+            Icon(
               Icons.arrow_drop_down,
               size: 18,
-              color: HColors.darkgrey,
+              color: isActive ? HColors.blue : HColors.darkgrey,
             ),
           ],
         ),
@@ -87,7 +156,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
           bottom: true,
           child: Scaffold(
             backgroundColor: Colors.white,
-
             body: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
@@ -95,12 +163,19 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                 if (_isFilterRowVisible) {
                   setState(() {
                     _isFilterRowVisible = false;
+                    // Reset all filters to default values
+                    _platform = null;
+                    _searchQuery = null;
+                    _startDate = null;
+                    _endDate = null;
+                    _sortValue = 1;
                   });
+                  // Refresh data with cleared filters
+                  _refreshData(provider);
                 }
               },
               child: Column(
                 children: [
-                  // Fixed Search and Filter Section
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -116,7 +191,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                     ),
                     child: Column(
                       children: [
-                        // Search Bar
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
@@ -148,6 +222,13 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                                     color: HColors.darkgrey,
                                     fontSize: 16,
                                   ),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _searchQuery =
+                                          value.isEmpty ? null : value;
+                                    });
+                                    _refreshData(provider);
+                                  },
                                 ),
                               ),
                               GestureDetector(
@@ -167,7 +248,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                             ],
                           ),
                         ),
-                        // Filter Row
                         Visibility(
                           visible: _isFilterRowVisible,
                           child: GestureDetector(
@@ -177,7 +257,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                               padding: const EdgeInsets.only(top: 8),
                               child: Row(
                                 children: [
-                                  // Sort Icon Button
                                   GestureDetector(
                                     onTap: () {
                                       showCustomBottomSheet(
@@ -199,11 +278,12 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                                                   value: 2,
                                                 ),
                                               ],
-                                              initialSelectedValue: 1,
+                                              initialSelectedValue: _sortValue,
                                               onOptionSelected: (value) {
                                                 setState(() {
-                                                  // Update sort state if needed
+                                                  _sortValue = value;
                                                 });
+                                                _refreshData(provider);
                                               },
                                             ),
                                         useRootNavigator: true,
@@ -226,34 +306,60 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  _buildFilterButton('ឧបករណ៍', () {
-                                    showCustomBottomSheet(
-                                      context: context,
-                                      builder:
-                                          (context) => SortOptionsSheet(
-                                            headerTitle: 'ឧបករណ៍',
-                                            options: [
-                                              SortOption(
-                                                label: 'តាមរយៈកុំព្យូទ័រ',
-                                                icon: Icons.computer,
-                                                value: 1,
-                                              ),
-                                              SortOption(
-                                                label: 'តាមរយៈទូរស័ព្ទ',
-                                                icon: Icons.phone_android,
-                                                value: 2,
-                                              ),
-                                            ],
-                                            initialSelectedValue: 1,
-                                            onOptionSelected: (value) {
-                                              setState(() {
-                                                // Update device filter state if needed
-                                              });
-                                            },
-                                          ),
-                                      useRootNavigator: true,
-                                    );
-                                  }),
+                                  _buildFilterButton(
+                                    _platform == null
+                                        ? 'ឧបករណ៍'
+                                        : _platform == 'Web'
+                                        ? 'តាមរយៈកុំព្យូទ័រ'
+                                        : 'តាមរយៈទូរស័ព្ទ',
+                                    () {
+                                      showCustomBottomSheet(
+                                        context: context,
+                                        builder:
+                                            (context) => SortOptionsSheet(
+                                              headerTitle: 'ឧបករណ៍',
+                                              options: [
+                                                SortOption(
+                                                  label: 'ទាំងអស់',
+                                                  icon: Icons.devices,
+                                                  value: 1,
+                                                ),
+                                                SortOption(
+                                                  label: 'តាមរយៈកុំព្យូទ័រ',
+                                                  icon: Icons.monitor,
+                                                  value: 2,
+                                                ),
+                                                SortOption(
+                                                  label: 'តាមរយៈទូរស័ព្ទ',
+                                                  icon: Icons.phone_android,
+                                                  value: 3,
+                                                ),
+                                              ],
+                                              initialSelectedValue:
+                                                  _platform == null
+                                                      ? 1
+                                                      : _platform == 'Web'
+                                                      ? 2
+                                                      : 3,
+                                              onOptionSelected: (value) {
+                                                setState(() {
+                                                  _platform =
+                                                      value == 1
+                                                          ? null
+                                                          : value == 2
+                                                          ? 'Web'
+                                                          : 'Mobile';
+                                                });
+                                                _refreshData(provider);
+                                              },
+                                            ),
+                                        useRootNavigator: true,
+                                      );
+                                    },
+                                    isActive:
+                                        _platform !=
+                                        null, // This will highlight when a specific platform is selected
+                                  ),
                                   const SizedBox(width: 8),
                                   _buildFilterButton('កាលបរិច្ឆេទ', () {
                                     showCustomBottomSheet(
@@ -293,12 +399,9 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                                                 value: 6,
                                               ),
                                             ],
-                                            initialSelectedValue: 1,
-                                            onOptionSelected: (value) {
-                                              setState(() {
-                                                // Update date filter state if needed
-                                              });
-                                            },
+                                            initialSelectedValue:
+                                                _startDate == null ? 1 : 2,
+                                            onOptionSelected: _setDateRange,
                                           ),
                                       useRootNavigator: true,
                                     );
@@ -311,7 +414,6 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                       ],
                     ),
                   ),
-                  // Scrollable Transaction List
                   Expanded(
                     child: RefreshIndicator(
                       key: _refreshIndicatorKey,
@@ -325,6 +427,8 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
                               ? const Center(
                                 child: Text('Something went wrong'),
                               )
+                              : provider.groupedTransactions.isEmpty
+                              ? _buildEmptyState()
                               : ListView.builder(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 itemCount: provider.groupedTransactions.length,
@@ -377,6 +481,29 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.receipt_long,
+            size: 48,
+            color: HColors.grey.withOpacity(0.5),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'គ្មានវិក្ក័យបត្រទេ',
+            style: TextStyle(
+              fontSize: 16,
+              color: HColors.darkgrey.withOpacity(0.7),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -531,37 +658,8 @@ class _CashierSaleScreenState extends State<CashierSaleScreen> {
       ),
     );
   }
-
-  Widget _buildDeviceOptionsSheet() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          Text('ឧបករណ៍'),
-          ListTile(title: Text('តាមរយៈកុំព្យូទ័រ')),
-          ListTile(title: Text('តាមរយៈទូរស័ព្ទ')),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCategoryOptionsSheet() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          Text('កាលបរិច្ឆេទ'),
-          ListTile(title: Text('ទាំងអស់')),
-          ListTile(title: Text('ថ្ងៃនេះ')),
-        ],
-      ),
-    );
-  }
 }
 
-// Reusable Sort Options Sheet
 class SortOption {
   final String label;
   final IconData icon;
