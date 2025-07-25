@@ -20,6 +20,7 @@ class SaleService {
     String? order,
     String? limit,
     String? page,
+    String? key,
   }) async {
     try {
       final response = await DioClient.dio.get(
@@ -31,6 +32,7 @@ class SaleService {
           if (platform != null) 'platform': platform,
           if (sort != null) 'sort': sort,
           if (order != null) 'order': order,
+          if (key != null) 'key': key,
           // if (limit != null) 'limit':limit
         },
       );
@@ -67,6 +69,7 @@ class SaleService {
     String? order,
     String? limit,
     String? page,
+    String? key,
   }) async {
     try {
       final response = await DioClient.dio.get(
@@ -78,6 +81,7 @@ class SaleService {
           if (platform != null) 'platform': platform,
           if (sort != null) 'sort': sort,
           if (order != null) 'order': order,
+          if (key != null) 'key': key,
           // if (limit != null) 'limit':limit
         },
       );
