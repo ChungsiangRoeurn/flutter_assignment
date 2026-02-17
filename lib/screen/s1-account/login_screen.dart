@@ -29,7 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void initState() {
-    _emailController.text = '0889566929';
+    _emailController.text = '060486849';
     _passwordController.text = '123456';
     super.initState();
   }

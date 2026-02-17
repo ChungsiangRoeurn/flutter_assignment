@@ -256,59 +256,39 @@ class _AdminMainLayoutState extends State<AdminMainLayout> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildBottomSheetOption(
-              icon: Icons.category_rounded,
-              label: 'ផលិតផល',
-              onTap: () {
-                Navigator.pop(context);
-                context.push(AppRoutes.createProduct);
-              },
-            ),
-            _buildBottomSheetOption(
-              icon: Icons.category_rounded,
-              label: 'ប្រភេទផលិតផល',
-              onTap: () {
-                Navigator.pop(context);
-                context.push(AppRoutes.createProductType);
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildBottomSheetOption({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.all(5),
-          child: Row(
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(8.0),
-                child: Icon(icon, size: 24.0, color: HColors.darkgrey),
-              ),
-              const SizedBox(width: 12.0),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 16.0,
-                  fontWeight: FontWeight.w500,
+              ListTile(
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push(AppRoutes.createProduct);
+                },
+                leading: Icon(
+                  Icons.category_rounded,
+                  size: 24.0,
+                  color: HColors.darkgrey,
                 ),
+                title: Text('ផលិតផល', style: TextStyle(fontSize: 16.0)),
+              ),
+             
+              ListTile(
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push(AppRoutes.createProductType);
+                },
+                leading: Icon(
+                  Icons.category_rounded,
+                  size: 24.0,
+                  color: HColors.darkgrey,
+                ),
+                title: Text('ប្រភេទផលិតផល', style: TextStyle(fontSize: 16.0)),
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

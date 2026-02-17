@@ -47,7 +47,7 @@ class _RecieptScreenState extends State<RecieptScreen> {
             centerTitle: true,
             elevation: 0,
             title: const Text('វិក្ក័យបត្រ'),
-            bottom: CustomHeader(),
+            // bottom: CustomHeader(),
           ),
           body: SafeArea(
             child: TicketCard(
@@ -452,7 +452,7 @@ class _TicketCardState extends State<TicketCard> {
                         ),
                       ),
                       onPressed: () {},
-                      icon: Icon(Icons.download),
+                      icon: Icon(Icons.download, color: HColors.darkgrey),
                     ),
                     IconButton(
                       splashColor: HColors.darkgrey,
@@ -462,7 +462,7 @@ class _TicketCardState extends State<TicketCard> {
                         ),
                       ),
                       onPressed: () {},
-                      icon: Icon(Icons.share),
+                      icon: Icon(Icons.share, color: HColors.darkgrey),
                     ),
                   ],
                 ),

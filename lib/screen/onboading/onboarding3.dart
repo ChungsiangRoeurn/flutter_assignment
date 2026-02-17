@@ -24,7 +24,6 @@ import 'package:calendar/shared/entity/helper/colors.dart';
 // =======================>> Local Utilities
 import 'package:calendar/app_routes.dart';
 
-
 class Onboarding3 extends StatefulWidget {
   final bool buildButtons;
   const Onboarding3({super.key, this.buildButtons = true});
@@ -39,9 +38,9 @@ class _Onboarding3State extends State<Onboarding3>
   Timer? timer;
 
   static const images = <String>[
-    'assets/onboarding/1-alt.png',
-    'assets/onboarding/2-alt.png',
-    'assets/onboarding/3-alt.png',
+    'assets/images/PosPhoneLetim.gif',
+    'assets/images/OnlineshoppingBlackFriday.gif',
+    'assets/images/Growyourbusinesslandingpageanimationelements.gif',
     // 'assets/onboarding/4.gif',
   ];
   static const titles = <String>[
@@ -82,7 +81,6 @@ class _Onboarding3State extends State<Onboarding3>
   Widget buildTab(int index) {
     return Container(
       width: double.infinity,
-      height: 380,
       alignment: Alignment.center,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
@@ -91,25 +89,19 @@ class _Onboarding3State extends State<Onboarding3>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                alignment: Alignment.topCenter,
-                height: 80,
-                child: Text(
-                  subtitles[index],
-                  // align: TextAlign.center,
-                  // color: HColors.whitegrey.withAlpha(200),
-                  maxLines: 5,
-                  // size: EFontSize.content,
+              if (subtitles[index].isNotEmpty)
+                Container(
+                  alignment: Alignment.topCenter,
+                  height: 80,
+                  child: Text(subtitles[index], maxLines: 5),
                 ),
-              ),
-              SizedBox(
-                height: 300,
-                child: SingleChildScrollView(
-                  child: Image.asset(
-                    images[index],
-                    height: 300,
-                    fit: BoxFit.contain,
-                  ),
+              AspectRatio(
+                aspectRatio: 1.0, // adjust to match your GIF's natural ratio
+                child: Image.asset(
+                  images[index],
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high, // sharper rendering
+                  gaplessPlayback: true, // prevents flicker on rebuild
                 ),
               ),
             ],

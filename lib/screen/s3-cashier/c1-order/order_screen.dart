@@ -375,6 +375,7 @@ class _OrderScreenState extends State<OrderScreen> {
               Provider.of<OrderProvider>(context, listen: false).cartItemCount >
                       0
                   ? FloatingActionButton(
+                    heroTag: 'order_screen_fab', // ← add this
                     backgroundColor: HColors.blue,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -393,11 +394,10 @@ class _OrderScreenState extends State<OrderScreen> {
                           children: [
                             if (provider.cartItemCount > 0)
                               IconButton(
-                                onPressed: () {
-                                  // Navigate to cart screen
-                                  _showCartBottomSheet(context, provider);
-                                },
-                                icon: Icon(
+                                onPressed:
+                                    () =>
+                                        _showCartBottomSheet(context, provider),
+                                icon: const Icon(
                                   Icons.shopping_cart_outlined,
                                   color: Colors.white,
                                 ),
@@ -412,13 +412,13 @@ class _OrderScreenState extends State<OrderScreen> {
                                     color: Colors.red,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  constraints: BoxConstraints(
+                                  constraints: const BoxConstraints(
                                     minWidth: 16,
                                     minHeight: 16,
                                   ),
                                   child: Text(
                                     '${provider.cartItemCount}',
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
