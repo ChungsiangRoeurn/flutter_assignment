@@ -64,6 +64,8 @@ dependencies:
   another_flushbar: ^1.12.30
   internet_connection_checker: ^3.0.1
   flutter_native_splash: ^2.4.6
+  flutter_thermal_printer: ^1.2.3+1
+  pos_universal_printer: ^0.2.10
 
 dev_dependencies:
   flutter_test:
